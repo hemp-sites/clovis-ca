@@ -61,7 +61,8 @@ const marquee = [
   </section>
 
   <!-- КОСА MARQUEE-СТРІЧКА -->
-  <div class="marquee-strip bg-primary text-primary-content py-3 my-8 -mx-4" aria-hidden="true">
+  <div class="overflow-hidden py-3 my-8">
+    <div class="marquee-strip bg-primary text-primary-content py-3 -mx-4" aria-hidden="true">
     <div class="marquee-track">
       {[0, 1].map(() => (
         <div class="flex shrink-0">
@@ -73,6 +74,7 @@ const marquee = [
           ))}
         </div>
       ))}
+    </div>
     </div>
   </div>
 
