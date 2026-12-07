@@ -5,28 +5,199 @@
   themes: false;
 }
 
+/* Тема: лісний зелений + крем + золото. Прямі кути, ніяких пігулок */
 @plugin "daisyui/theme" {
   name: "hemp";
   default: true;
   color-scheme: light;
 
-  --color-base-100: oklch(98.5% 0.005 120);
-  --color-base-200: oklch(95.5% 0.012 120);
-  --color-base-300: oklch(90% 0.02 120);
-  --color-base-content: oklch(25% 0.03 150);
-  --color-primary: oklch(52% 0.11 155);
+  --color-base-100: oklch(97.5% 0.013 95);      /* крем-папір */
+  --color-base-200: oklch(94.5% 0.022 95);
+  --color-base-300: oklch(89% 0.03 100);
+  --color-base-content: oklch(27% 0.03 150);
+  --color-primary: oklch(40% 0.095 152);         /* глибокий зелений */
   --color-primary-content: oklch(98% 0.01 120);
-  --color-secondary: oklch(70% 0.09 90);
-  --color-secondary-content: oklch(25% 0.03 90);
-  --color-accent: oklch(65% 0.1 140);
-  --color-accent-content: oklch(20% 0.02 140);
-  --color-neutral: oklch(30% 0.03 150);
-  --color-neutral-content: oklch(96% 0.01 120);
+  --color-secondary: oklch(76% 0.11 85);         /* золото */
+  --color-secondary-content: oklch(25% 0.03 85);
+  --color-accent: oklch(52% 0.1 150);
+  --color-accent-content: oklch(98% 0.01 150);
+  --color-neutral: oklch(22% 0.02 150);
+  --color-neutral-content: oklch(95% 0.01 120);
   --color-info: oklch(62% 0.11 220);
   --color-success: oklch(62% 0.13 155);
   --color-warning: oklch(75% 0.13 85);
   --color-error: oklch(58% 0.16 25);
-  --radius-selector: 0.75rem;
-  --radius-field: 0.75rem;
-  --radius-box: 1rem;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
+}
+
+:root {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --shadow-hard: 4px 4px 0 0 var(--color-primary);
+  --shadow-hard-hover: 8px 8px 0 0 var(--color-primary);
+  --shadow-hard-gold: 4px 4px 0 0 var(--color-secondary);
+}
+
+body {
+  font-family: var(--font-body);
+  letter-spacing: -0.01em;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+/* Каркас 1200px */
+.shell {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* Кнопки: прямокутні, зсунута тінь, урка-лейбл */
+.btn-hard {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1.5px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  box-shadow: var(--shadow-hard);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  cursor: pointer;
+}
+.btn-hard:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-hard-hover);
+}
+.btn-hard:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--color-primary);
+}
+.btn-hard--ghost {
+  background: transparent;
+  color: var(--color-primary);
+  box-shadow: 4px 4px 0 0 var(--color-base-300);
+}
+.btn-hard--ghost:hover { box-shadow: 8px 8px 0 0 var(--color-base-300); }
+.btn-hard--gold {
+  background: var(--color-secondary);
+  color: var(--color-secondary-content);
+  border-color: var(--color-secondary);
+  box-shadow: 4px 4px 0 0 var(--color-primary);
+}
+.btn-hard--gold:hover { box-shadow: 8px 8px 0 0 var(--color-primary); }
+
+/* Плашка-лейбл секції: [ 01 — LAB REPORTS ] */
+.section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+.section-tag::before {
+  content: "";
+  width: 2.5rem;
+  height: 2px;
+  background: var(--color-secondary);
+}
+
+/* Прямокутна рамка-кард */
+.card-hard {
+  border: 1.5px solid var(--color-base-content);
+  background: var(--color-base-100);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card-hard:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0 0 var(--color-primary);
+}
+
+/* Косі розділювачі секцій */
+.slant-down { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3.5rem), 0 100%); }
+.slant-up   { clip-path: polygon(0 3.5rem, 100% 0, 100% 100%, 0 100%); margin-top: -3.5rem; }
+.slant-both { clip-path: polygon(0 2.5rem, 100% 0, 100% calc(100% - 2.5rem), 0 100%); margin-block: -2.5rem; }
+
+/* Косі стрічки (marquee) */
+.marquee-strip {
+  transform: rotate(-1.2deg);
+  border-block: 2px solid var(--color-primary);
+}
+
+/* --- Анімації --- */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: none; }
+}
+.rise { opacity: 0; animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.rise-1 { animation-delay: 0.1s; }
+.rise-2 { animation-delay: 0.25s; }
+.rise-3 { animation-delay: 0.4s; }
+.rise-4 { animation-delay: 0.55s; }
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+/* Підкреслення-вилка під заголовками */
+.title-underline {
+  background-image: linear-gradient(var(--color-secondary), var(--color-secondary));
+  background-size: 100% 4px;
+  background-position: 0 96%;
+  background-repeat: no-repeat;
+}
+
+/* Ботанічний патерн для зелених секцій */
+.leaf-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.5'%3E%3Cpath d='M60 90 Q40 60 60 20 Q80 60 60 90 Z'/%3E%3Cpath d='M60 85 L60 25'/%3E%3Cpath d='M60 65 L48 55 M60 65 L72 55 M60 50 L50 42 M60 50 L70 42'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* FAQ: прямокутний, з рамкою зліва */
+details.cool-faq { border-left: 3px solid var(--color-primary); }
+details.cool-faq summary { list-style: none; cursor: pointer; }
+details.cool-faq summary::-webkit-details-marker { display: none; }
+details.cool-faq .faq-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s ease;
+}
+details.cool-faq[open] .faq-body { grid-template-rows: 1fr; }
+details.cool-faq .faq-body > div { overflow: hidden; }
+details.cool-faq .faq-chevron { transition: transform 0.3s ease; }
+details.cool-faq[open] .faq-chevron { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .rise { opacity: 1; animation: none; }
+  .marquee-track { animation: none; }
+  html { scroll-behavior: auto; }
 }

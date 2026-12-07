@@ -1,100 +1,174 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { site, products, categories, catalogEnabled } from '../lib/data.js';
+import { site, products, categories, catalogEnabled, citySuffix, imgOf } from '../lib/data.js';
 
 const cats = catalogEnabled ? categories() : [];
 const featured = catalogEnabled ? products.slice(0, 8) : [];
+const heroProduct = featured[0];
+const marquee = [
+  'Third-party HPLC tested',
+  'CO2 extracted',
+  'Liposomal delivery system',
+  'GMP-certified facility',
+  '2018 Farm Bill compliant',
+  'Free US shipping',
+  '30-day guarantee',
+];
 ---
 
 <BaseLayout title={`${site.brand} — Premium CBD, Naturally`} description={site.hero?.subtitle}>
-  <!-- Hero -->
-  <section class="bg-gradient-to-b from-primary/10 to-base-100">
-    <div class="max-w-6xl mx-auto px-4 py-20 md:py-28 text-center">
-      <div class="badge badge-outline badge-sm mb-4 opacity-70">Grown in the USA · Lab Tested</div>
-      <h1 class="text-4xl md:text-6xl font-bold tracking-tight leading-tight">
-        {site.hero?.title_prefix} <span class="text-primary">{site.hero?.title_highlight}</span>
-      </h1>
-      <p class="mt-5 text-lg opacity-70 max-w-2xl mx-auto">{site.hero?.subtitle}</p>
-      {site.intro && <p class="mt-4 opacity-60 max-w-3xl mx-auto text-base">{site.intro}</p>}
-      <div class="mt-8 flex gap-3 justify-center flex-wrap">
-        <a href="/products/" class="btn btn-primary btn-lg rounded-full px-8">Shop Products</a>
-        <a href="/about/" class="btn btn-ghost btn-lg rounded-full">Learn More</a>
+  <!-- HERO: редакційна сітка, великий сериф -->
+  <section class="border-b-2 border-base-content/10 bg-base-200/40 overflow-hidden">
+    <div class="shell grid grid-cols-1 lg:grid-cols-[7fr_5fr] gap-10 items-center py-14 lg:py-20">
+      <div>
+        <p class="rise rise-1 section-tag mb-5">Lab-tested · US grown · {citySuffix ?? 'Shipped nationwide'}</p>
+        <h1 class="rise rise-2 text-4xl md:text-6xl font-bold leading-[1.05]">
+          {site.hero?.title_prefix}<br/>
+          <span class="title-underline">{site.hero?.title_highlight}</span>
+        </h1>
+        <p class="rise rise-3 mt-6 text-lg opacity-70 max-w-xl">{site.hero?.subtitle}</p>
+        {site.intro && <p class="rise rise-3 mt-4 opacity-55 max-w-xl text-base">{site.intro}</p>}
+        <div class="rise rise-4 mt-8 flex gap-4 flex-wrap">
+          <a href="/products/" class="btn-hard">Shop Products
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="/about/" class="btn-hard btn-hard--ghost">Lab Reports</a>
+        </div>
+      </div>
+
+      <div class="rise rise-3 relative">
+        <div class="absolute -top-3 -left-3 w-full h-full border-2 border-secondary" aria-hidden="true"></div>
+        <div class="relative bg-white border-2 border-base-content p-6 flex items-center justify-center">
+          {heroProduct && imgOf(heroProduct) ? (
+            <img src={imgOf(heroProduct)} alt={heroProduct.name} class="max-h-72 w-auto object-contain" width="288" height="288" />
+          ) : (
+            <div class="py-16">
+              <svg width="120" height="120" viewBox="0 0 24 24" fill="none" class="text-primary" aria-hidden="true">
+                <path d="M12 21C12 21 5 17 5 10C5 6 12 3 12 3C12 3 19 6 19 10C19 17 12 21 12 21Z" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+                <path d="M12 21V7M12 12L9 10M12 12L15 10M12 15.5L8.8 13.5M12 15.5L15.2 13.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+              </svg>
+            </div>
+          )}
+        </div>
+        {heroProduct && (
+          <div class="absolute -bottom-4 -right-2 bg-primary text-primary-content px-4 py-2 font-display text-sm font-semibold shadow-[4px_4px_0_0_var(--color-secondary)]">
+            {heroProduct.name.split('|')[0].trim()}
+          </div>
+        )}
       </div>
     </div>
   </section>
 
-  <!-- Benefits -->
-  <section class="max-w-6xl mx-auto px-4 py-14">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      {site.benefits?.map((b) => (
-        <div class="flex flex-col items-center text-center p-6 rounded-2xl bg-base-200/60">
-          <h3 class="font-semibold text-primary">{b.title}</h3>
-          <p class="mt-2 text-sm opacity-70">{b.text}</p>
+  <!-- КОСА MARQUEE-СТРІЧКА -->
+  <div class="marquee-strip bg-primary text-primary-content py-3 my-8 -mx-4" aria-hidden="true">
+    <div class="marquee-track">
+      {[0, 1].map(() => (
+        <div class="flex shrink-0">
+          {marquee.map((m) => (
+            <span class="flex items-center gap-3 px-6 text-xs font-bold uppercase tracking-[0.2em] whitespace-nowrap">
+              <svg width="10" height="10" viewBox="0 0 24 24" class="text-secondary" fill="currentColor" aria-hidden="true"><rect x="8" y="8" width="8" height="8"/></svg>
+              {m}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- 01 — ЧОМУ МИ: лічильники + факти -->
+  <section class="shell py-16">
+    <div class="reveal">
+      <p class="section-tag">01 — The Standard</p>
+      <h2 class="text-3xl md:text-5xl mt-3 max-w-2xl">Not a promise.<br/><span class="title-underline">A certificate.</span></h2>
+    </div>
+    <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-px bg-base-content/15 border border-base-content/15">
+      {site.benefits?.map((b, i) => (
+        <div class="reveal bg-base-100 p-6" style={`--reveal-delay:${i * 90}ms`}>
+          <p class="font-display text-4xl font-bold text-primary">{b.title.match(/^\d+/) ? b.title : ''}</p>
+          <h3 class="font-display text-lg font-semibold mt-2">{b.title}</h3>
+          <p class="mt-2 text-sm opacity-60">{b.text}</p>
         </div>
       ))}
     </div>
   </section>
 
-  <!-- Categories -->
+  <!-- 02 — КАТЕГОРІЇ: асиметрична сітка -->
   {cats.length > 0 && (
-    <section class="max-w-6xl mx-auto px-4 py-14">
-      <h2 class="text-3xl font-bold tracking-tight">Shop by Category</h2>
-      <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {cats.map((c) => (
-          <a href={`/${c.slug}/`} class="card bg-base-200/60 hover:bg-base-200 transition-colors">
-            <div class="card-body">
-              <h3 class="card-title text-lg">{c.title}</h3>
-              <p class="text-sm opacity-70 line-clamp-2">{c.blurb}</p>
-              <p class="text-sm text-primary font-medium mt-2">{c.products.length} products →</p>
+    <section class="shell py-16 border-t-2 border-base-content/10">
+      <div class="reveal flex items-end justify-between flex-wrap gap-4">
+        <div>
+          <p class="section-tag">02 — Catalog</p>
+          <h2 class="text-3xl md:text-5xl mt-3">Shop by type</h2>
+        </div>
+        <a href="/products/" class="btn-hard btn-hard--ghost !py-2 !px-4 !text-[0.7rem]">View all products</a>
+      </div>
+      <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {cats.map((c, i) => (
+          <a
+            href={`/${c.slug}/`}
+            class={`reveal card-hard group p-6 flex flex-col ${i === 0 ? 'lg:col-span-2' : ''}`}
+            style={`--reveal-delay:${i * 80}ms`}
+          >
+            <div class="flex items-start justify-between">
+              <span class="font-display text-5xl font-bold text-base-300 group-hover:text-secondary transition-colors">0{i + 1}</span>
+              <span class="border border-base-content/25 px-2 py-1 text-[0.65rem] font-bold uppercase tracking-[0.15em]">
+                {c.products.length} products
+              </span>
             </div>
+            <h3 class="font-display text-2xl mt-4">{c.title}</h3>
+            <p class="mt-2 text-sm opacity-60 line-clamp-2">{c.blurb}</p>
+            <span class="mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-primary group-hover:gap-3.5 transition-all">
+              Browse <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
           </a>
         ))}
       </div>
     </section>
   )}
 
-  <!-- Featured products -->
+  <!-- 03 — БЕСТСЕЛЕРИ -->
   {featured.length > 0 && (
-    <section class="bg-base-200/50">
-      <div class="max-w-6xl mx-auto px-4 py-14">
-        <div class="flex items-end justify-between">
-          <h2 class="text-3xl font-bold tracking-tight">Bestsellers</h2>
-          <a href="/products/" class="link link-primary">View all →</a>
+    <section class="bg-primary text-primary-content leaf-pattern slant-down">
+      <div class="shell py-20">
+        <div class="reveal flex items-end justify-between flex-wrap gap-4">
+          <div>
+            <p class="section-tag !text-secondary">03 — Bestsellers</p>
+            <h2 class="text-3xl md:text-5xl mt-3">Most ordered</h2>
+          </div>
+          <a href="/products/" class="btn-hard btn-hard--gold !py-2 !px-4 !text-[0.7rem]">Full catalog</a>
         </div>
-        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {featured.map((p) => <ProductCard product={p} />)}
+        <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {featured.map((p, i) => (
+            <div class="reveal" style={`--reveal-delay:${i * 70}ms`}>
+              <ProductCard product={p} />
+            </div>
+          ))}
         </div>
       </div>
     </section>
   )}
 
-  <!-- Trust banner -->
-  <section class="max-w-6xl mx-auto px-4 py-14">
-    <div class="rounded-3xl bg-primary text-primary-content p-10 md:p-14 text-center">
-      <h2 class="text-2xl md:text-3xl font-bold">Third-party lab tested. Every batch.</h2>
-      <p class="mt-3 opacity-90 max-w-xl mx-auto">
-        Purity and potency you can verify. Free shipping on all orders, backed by a 30-day satisfaction guarantee.
-      </p>
-      {catalogEnabled && <a href="/products/" class="btn btn-neutral mt-6 rounded-full px-8">Shop Now</a>}
-    </div>
-  </section>
-
-  <!-- FAQ preview -->
+  <!-- 04 — FAQ -->
   {site.faq?.length > 0 && (
-    <section class="max-w-3xl mx-auto px-4 pb-16">
-      <div class="flex items-end justify-between mb-8">
-        <h2 class="text-3xl font-bold tracking-tight">FAQ</h2>
-        <a href="/faq/" class="link link-primary">All questions →</a>
-      </div>
-      <div class="space-y-3">
-        {site.faq.slice(0, 4).map((f) => (
-          <div class="collapse collapse-arrow bg-base-200/60">
-            <input type="radio" name="home-faq" />
-            <div class="collapse-title font-medium">{f.q}</div>
-            <div class="collapse-content text-sm opacity-70"><p>{f.a}</p></div>
-          </div>
-        ))}
+    <section class="shell py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-[4fr_8fr] gap-10">
+        <div class="reveal">
+          <p class="section-tag">04 — Questions</p>
+          <h2 class="text-3xl md:text-4xl mt-3">Factual answers</h2>
+          <p class="mt-4 text-sm opacity-60">Everything about testing, delivery and hemp law — <a class="text-primary font-semibold underline" href="/faq/">the full FAQ</a>.</p>
+        </div>
+        <div class="space-y-3">
+          {site.faq.slice(0, 5).map((f, i) => (
+            <details class="cool-faq reveal bg-base-100 border border-base-content/15 p-4" style={`--reveal-delay:${i * 60}ms`}>
+              <summary class="flex items-center justify-between gap-4 font-display font-semibold">
+                {f.q}
+                <svg class="faq-chevron shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </summary>
+              <div class="faq-body"><div><p class="pt-3 text-sm opacity-70">{f.a}</p></div></div>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   )}

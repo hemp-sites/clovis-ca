@@ -1,36 +1,54 @@
 ---
-import { site, catalogEnabled } from '../lib/data.js';
+import { site, catalogEnabled, citySuffix } from '../lib/data.js';
 const { brand } = site;
 ---
 
-<header class="navbar bg-base-100 border-b border-base-200 sticky top-0 z-50 px-4 md:px-8">
-  <div class="navbar-start">
-    <a href="/" class="flex items-center gap-2 text-lg font-bold tracking-tight">
-      <span class="text-xl">🌿</span> {brand}
+<header class="site-nav fixed inset-x-0 top-0 z-50 bg-base-100 border-b-2 border-transparent transition-all duration-300">
+  <div class="shell flex h-16 items-center justify-between">
+    <a href="/" class="flex items-center gap-2.5 text-lg font-display font-bold tracking-tight" aria-label={brand}>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="text-primary" aria-hidden="true">
+        <path d="M12 21C12 21 5 17 5 10C5 6 12 3 12 3C12 3 19 6 19 10C19 17 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M12 21V7M12 12L9 10M12 12L15 10M12 15.5L8.8 13.5M12 15.5L15.2 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      {brand}
     </a>
-  </div>
-  <div class="navbar-center hidden lg:flex">
-    <ul class="menu menu-horizontal gap-1">
-      <li><a href="/products/">Shop All</a></li>
-      <li>
-        <details>
-          <summary>CBD Oils</summary>
-          <ul class="rounded-box bg-base-100 shadow-lg w-64 p-2">
-            <li><a href="/full-spectrum-cbd-oil/">Full Spectrum CBD Oil</a></li>
-            <li><a href="/broad-spectrum-cbd-oil/">Broad Spectrum CBD Oil</a></li>
-            <li><a href="/cbg-oil/">CBG Oil</a></li>
-            <li><a href="/cbn-oil/">CBN Oil</a></li>
-          </ul>
-        </details>
-      </li>
-      <li><a href="/liquid-supplements/">Supplements</a></li>
-      <li><a href="/about/">About</a></li>
-      <li><a href="/faq/">FAQ</a></li>
-    </ul>
-  </div>
-  <div class="navbar-end gap-2">
-    {catalogEnabled && (
-      <a href="/products/" class="btn btn-primary btn-sm md:btn-md rounded-full px-6">Shop Now</a>
-    )}
+
+    <nav class="hidden lg:flex items-center gap-6 text-sm" aria-label="Main">
+      <a class="hover:text-primary transition-colors" href="/products/">Shop All</a>
+      <a class="hover:text-primary transition-colors" href="/full-spectrum-cbd-oil/">Full Spectrum</a>
+      <a class="hover:text-primary transition-colors" href="/cbg-oil/">CBG</a>
+      <a class="hover:text-primary transition-colors" href="/liquid-supplements/">Supplements</a>
+      <a class="hover:text-primary transition-colors" href="/about/">About</a>
+      <a class="hover:text-primary transition-colors" href="/faq/">FAQ</a>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      {catalogEnabled && (
+        <a href="/products/" class="hidden sm:inline-flex btn-hard !py-2 !px-4 !text-[0.7rem]">Shop Now</a>
+      )}
+      <details class="relative lg:hidden">
+        <summary class="p-2 cursor-pointer" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </summary>
+        <div class="absolute right-0 top-full mt-2 w-56 bg-base-100 border-2 border-base-content shadow-[6px_6px_0_0_var(--color-primary)] p-2 text-sm">
+          <a class="block px-3 py-2 hover:bg-base-200" href="/products/">Shop All</a>
+          <a class="block px-3 py-2 hover:bg-base-200" href="/full-spectrum-cbd-oil/">Full Spectrum CBD</a>
+          <a class="block px-3 py-2 hover:bg-base-200" href="/broad-spectrum-cbd-oil/">Broad Spectrum CBD</a>
+          <a class="block px-3 py-2 hover:bg-base-200" href="/cbg-oil/">CBG Oil</a>
+          <a class="block px-3 py-2 hover:bg-base-200" href="/cbn-oil/">CBN Oil</a>
+          <a class="block px-3 py-2 hover:bg-base-200" href="/liquid-supplements/">Supplements</a>
+          <a class="block px-3 py-2 hover:bg-base-200" href="/about/">About</a>
+          <a class="block px-3 py-2 hover:bg-base-200" href="/faq/">FAQ</a>
+        </div>
+      </details>
+    </div>
   </div>
 </header>
+
+<style>
+  header.site-nav.is-scrolled {
+    border-color: var(--color-primary);
+    box-shadow: 0 4px 0 0 color-mix(in oklch, var(--color-primary) 20%, transparent);
+  }
+  main { padding-top: 4rem; } /* висота фіксованого navbar */
+</style>
