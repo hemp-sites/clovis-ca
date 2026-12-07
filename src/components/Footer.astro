@@ -1,11 +1,12 @@
 ---
-import { site, catalogEnabled } from '../lib/data.js';
+import { site, catalogEnabled, locations } from '../lib/data.js';
 const { brand } = site;
 const year = new Date().getFullYear();
+const topLocations = locations.slice(0, 8);
 ---
 
 <footer class="bg-neutral text-neutral-content">
-  <div class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+  <div class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-5 gap-8">
     <div class="md:col-span-2">
       <p class="text-lg font-bold flex items-center gap-2">🌿 {brand}</p>
       <p class="mt-3 text-sm opacity-70 max-w-sm">{site.hero?.subtitle}</p>
@@ -32,6 +33,14 @@ const year = new Date().getFullYear();
         <li><a class="link link-hover" href="/shipping-returns/">Shipping & Returns</a></li>
         <li><a class="link link-hover" href="/privacy/">Privacy Policy</a></li>
         <li><a class="link link-hover" href="/terms/">Terms of Service</a></li>
+      </ul>
+    <nav>
+      <h3 class="footer-title opacity-90">Locations</h3>
+      <ul class="text-sm space-y-2 opacity-70 mt-2">
+        {topLocations.map((l) => (
+          <li><a class="link link-hover" href={`/locations/${l.slug}/`}>CBD Oil in {l.name}</a></li>
+        ))}
+        <li><a class="link link-primary" href="/locations/">All locations →</a></li>
       </ul>
     </nav>
   </div>

@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { site, products, categories, locations, catalogEnabled } from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return locations.map((l) => ({ params: { slug: l.slug }, props: { loc: l } }));
+}
+
+const { loc } = Astro.props;
+const cats = catalogEnabled ? categories() : [];
+const featured = catalogEnabled ? products.slice(0, 8) : [];
+const others = locations.filter((l) => l.slug !== loc.slug).slice(0, 12);
+const inState = loc.type === 'city' ? loc.state : loc.name;
+---
+
+<BaseLayout
+  title={`Buy CBD Oil in ${loc.name} — ${site.brand}`}
+  description={`Lab-tested CBD oil, CBG, CBN and organic supplements delivered to ${loc.name}. Free shipping, 24-hour dispatch, 30-day guarantee.`}
+>
+  <section class="bg-gradient-to-b from-primary/10 to-base-100">
+    <div class="max-w-6xl mx-auto px-4 py-16">
+      <div class="breadcrumbs text-sm opacity-60">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/locations/">Locations</a></li>
+        </ul>
+      </div>
+      <h1 class="mt-4 text-4xl md:text-5xl font-bold tracking-tight">
+        Buy CBD Oil in {loc.name}
+      </h1>
+      <p class="mt-4 max-w-2xl text-lg opacity-70">
+        {loc.name} customers get {site.brand}'s full catalog of third-party lab-tested hemp products —
+        full spectrum and broad spectrum CBD oils, CBG, CBN and organic liposomal supplements — with
+        free shipping anywhere in {inState} and across the USA. Every order ships within 24 hours and
+        is backed by a 30-day satisfaction guarantee.
+      </p>
+      <div class="mt-6 flex gap-3 flex-wrap">
+        <a href="/products/" class="btn btn-primary rounded-full px-8">Shop All Products</a>
+        <a href="/shipping-returns/" class="btn btn-ghost rounded-full">Shipping Details</a>
+      </div>
+    </div>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="max-w-6xl mx-auto px-4 py-12">
+      <h2 class="text-2xl font-bold tracking-tight">Popular in {loc.name}</h2>
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {featured.map((p) => <ProductCard product={p} />)}
+      </div>
+    </section>
+  )}
+
+  <section class="max-w-6xl mx-auto px-4 pb-12">
+    <h2 class="text-2xl font-bold tracking-tight">Shop by Category in {loc.name}</h2>
+    <div class="mt-4 flex flex-wrap gap-2">
+      {cats.map((c) => (
+        <a href={`/${c.slug}/`} class="btn btn-outline btn-sm rounded-full">{c.title}</a>
+      ))}
+    </div>
+  </section>
+
+  <section class="bg-base-200/50">
+    <div class="max-w-6xl mx-auto px-4 py-12">
+      <h2 class="text-xl font-bold">Also delivering to</h2>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {others.map((l) => (
+          <a href={`/locations/${l.slug}/`} class="link link-hover text-sm opacity-70">{l.name}</a>
+        ))}
+        <a href="/locations/" class="link link-primary text-sm">All locations →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

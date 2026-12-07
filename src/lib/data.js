@@ -9,6 +9,7 @@ export const site = YAML.parse(read('site.yaml'));
 export const catalog = YAML.parse(read('products.yaml'));
 export const geo = (site.geo || 'us').toLowerCase();
 export const catalogEnabled = site.catalog !== false;
+export const locations = site.locations || [];
 
 export const currencySymbol = catalog.currency?.[geo] === 'AUD' ? 'A$' : '$';
 export const products = (catalog.products || []).filter((p) => p.price_us || p.price_au);
