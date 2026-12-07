@@ -27,6 +27,38 @@ export const imgOf = (p) => (p.image ? `/products/${p.image.split('/').pop()}` :
 // Канонічний базовий URL сайту: site.url з yaml, інакше *.pages.dev за SITE_ID
 export const siteUrl = (site.url || (process.env.SITE_ID ? `https://${process.env.SITE_ID}.pages.dev` : '')).replace(/\/+$/, '');
 
+// --- Власні назви товарів -------------------------------------------------
+// Беремо тільки технічну частину з назви джерела (без бренду постачальника),
+// а формулювання збираємо самі. Варіант обирається детерміновано за хешем
+// SITE_ID+id, тому сусідні міста мають різні назви, але збірка стабільна.
+const strHash = (s) => {
+  let h = 0;
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return Math.abs(h);
+};
+
+export function productName(p) {
+  let base = (p.name || '').replace(/^Hemp Therapies\s+/i, '').trim();
+  let size = null;
+  const sizeMatch = base.match(/,\s*(\d+\s*oz[^\d,][^,]*)\s*$/i);
+  if (sizeMatch) {
+    size = sizeMatch[1].trim();
+    base = base.slice(0, sizeMatch.index).trim();
+  }
+  const variant = strHash(`${process.env.SITE_ID || 'us'}:${p.id}`) % 4;
+  if (!size) {
+    // рідинні добавки: варіюємо порядок, прибираючи надлишковий хвіст "| Liquid Supplement"
+    const clean = base.replace(/\s*\|\s*Liquid Supplement\s*$/i, '');
+    return variant % 2 === 0 ? `${clean} — Liquid Supplement` : `${clean} (Liquid)`;
+  }
+  switch (variant) {
+    case 0: return `${base} — ${size}`;
+    case 1: return `${base} (${size})`;
+    case 2: return `${base} | ${size}`;
+    default: return `${site.brand} ${base}, ${size}`;
+  }
+}
+
 // Технічний FAQ на рівні шаблону — однаковий для всіх сайтів.
 // Питання з site.yaml (локація, закон штату) додаються перед ним без дублікатів.
 export const defaultFaq = [

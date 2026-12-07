@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { site, categories, catalogEnabled, citySuffix, siteUrl } from '../lib/data.js';
+import { site, categories, catalogEnabled, citySuffix, siteUrl, productName } from '../lib/data.js';
 
 // Динамічний маршрут верхнього рівня: /full-spectrum-cbd-oil/, /cbg-oil/ тощо.
 // Статичні сторінки (about, faq...) мають пріоритет над [category], конфліктів немає.
@@ -30,7 +30,7 @@ const jsonLd = siteUrl
         itemListElement: cat.products.map((p, i) => ({
           '@type': 'ListItem',
           position: i + 1,
-          name: p.name,
+          name: productName(p),
           url: `${siteUrl}/products/${p.id}/`,
         })),
       },
