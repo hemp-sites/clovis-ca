@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  PAGES_PROJECT: hemptherapies
+  PAGES_PROJECT: fresno-ca
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
       - run: npm ci
       - name: Build (fetch data from hemp-sites/data)
         env:
-          SITE_ID: us
+          SITE_ID: fresno-ca
           GH_TOKEN: ${{ secrets.GH_DATA_TOKEN }}
         run: npm run build
       - name: Deploy to Cloudflare Pages
