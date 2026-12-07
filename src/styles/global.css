@@ -59,6 +59,11 @@ h1, h2, h3, .font-display {
   padding-inline: 1.5rem;
 }
 
+/* Відступ під фіксований navbar (h-16) */
+main {
+  padding-top: 4rem;
+}
+
 /* Кнопки: прямокутні, зсунута тінь, урка-лейбл */
 .btn-hard {
   display: inline-flex;

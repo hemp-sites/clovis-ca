@@ -1,18 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../lib/data.js';
+import { site, defaultFaq } from '../lib/data.js';
+
+const siteFaq = site.faq || [];
+const seen = new Set(siteFaq.map((f) => f.q.toLowerCase()));
+const faqs = [...siteFaq, ...defaultFaq.filter((f) => !seen.has(f.q.toLowerCase()))];
 ---
 
-<BaseLayout title={`FAQ — ${site.brand}`} description="Frequently asked questions about CBD, shipping, legality and product quality.">
+<BaseLayout title={`FAQ — ${site.brand}`} description="Frequently asked questions about lab reports (COA), extraction, spectrum types, hemp law, shipping and returns.">
   <section class="max-w-3xl mx-auto px-4 py-14">
-    <h1 class="text-4xl font-bold tracking-tight">Frequently Asked Questions</h1>
+    <p class="section-tag">Support — factual answers</p>
+    <h1 class="text-4xl font-bold tracking-tight mt-3">Frequently Asked Questions</h1>
+    <p class="mt-3 opacity-70">{faqs.length} questions about testing, hemp law and delivery. Nothing here is medical advice — for health decisions, consult your physician.</p>
     <div class="mt-8 space-y-3">
-      {site.faq?.map((f) => (
-        <div class="collapse collapse-arrow bg-base-200/60">
-          <input type="radio" name="faq-page" />
-          <div class="collapse-title font-medium">{f.q}</div>
-          <div class="collapse-content text-sm opacity-70"><p>{f.a}</p></div>
-        </div>
+      {faqs.map((f) => (
+        <details class="cool-faq bg-base-100 border border-base-content/15 p-4">
+          <summary class="flex items-center justify-between gap-4 font-display font-semibold">
+            {f.q}
+            <svg class="faq-chevron shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </summary>
+          <div class="faq-body"><div><p class="pt-3 text-sm opacity-70">{f.a}</p></div></div>
+        </details>
       ))}
     </div>
   </section>
