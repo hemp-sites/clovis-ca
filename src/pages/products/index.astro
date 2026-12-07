@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { site, products, categories, catalogEnabled } from '../../lib/data.js';
+import { site, products, categories, catalogEnabled, slugOf } from '../../lib/data.js';
 
 const cats = catalogEnabled ? categories() : [];
 ---
@@ -21,7 +21,7 @@ const cats = catalogEnabled ? categories() : [];
 
     <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="product-grid">
       {products.map((p) => (
-        <div data-category={p.category}>
+        <div data-category={slugOf(p.category)}>
           <ProductCard product={p} />
         </div>
       ))}
