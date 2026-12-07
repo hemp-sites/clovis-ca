@@ -24,6 +24,9 @@ export const priceOf = (p) => p[`price_${geo}`] ?? p.price_us;
 export const fmt = (v) => (v ? `${currencySymbol}${v}` : null);
 export const imgOf = (p) => (p.image ? `/products/${p.image.split('/').pop()}` : null);
 
+// Канонічний базовий URL сайту: site.url з yaml, інакше *.pages.dev за SITE_ID
+export const siteUrl = (site.url || (process.env.SITE_ID ? `https://${process.env.SITE_ID}.pages.dev` : '')).replace(/\/+$/, '');
+
 // Технічний FAQ на рівні шаблону — однаковий для всіх сайтів.
 // Питання з site.yaml (локація, закон штату) додаються перед ним без дублікатів.
 export const defaultFaq = [

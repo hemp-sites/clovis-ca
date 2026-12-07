@@ -64,10 +64,24 @@ main {
   padding-top: 4rem;
 }
 
-/* Кнопки: прямокутні, зсунута тінь, урка-лейбл */
+/* ============================================================
+   BUTTONS — єдина система. Усе прямокутне, радіус 0 завжди.
+   .btn-hard          — основна (залита зеленим, зсунута тінь)
+   .btn-hard--ghost   — контурна на прозорому
+   .btn-hard--gold    — золота (акцентна дія)
+   .btn-hard--sm/-lg  — розміри
+   .chip (+ .is-active) — квадратні фільтри-чіпси
+   ВАЖЛИВО: ніде не використовувати DaisyUI .btn чи rounded-*.
+   ============================================================ */
+.btn-hard,
+.chip,
+.btn {
+  border-radius: 0 !important;
+}
 .btn-hard {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.6rem;
   padding: 0.8rem 1.6rem;
   font-size: 0.8rem;
@@ -102,6 +116,31 @@ main {
   box-shadow: 4px 4px 0 0 var(--color-primary);
 }
 .btn-hard--gold:hover { box-shadow: 8px 8px 0 0 var(--color-primary); }
+.btn-hard--sm { padding: 0.45rem 0.9rem; font-size: 0.68rem; }
+.btn-hard--lg { padding: 1rem 2.2rem; font-size: 0.85rem; }
+
+/* Квадратні фільтри-чіпси (каталог, локації) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1.5px solid var(--color-primary);
+  background: transparent;
+  color: var(--color-primary);
+  box-shadow: 3px 3px 0 0 var(--color-base-300);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  cursor: pointer;
+}
+.chip:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 0 var(--color-base-300); }
+.chip.is-active {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  box-shadow: 3px 3px 0 0 var(--color-secondary);
+}
 
 /* Плашка-лейбл секції: [ 01 — LAB REPORTS ] */
 .section-tag {

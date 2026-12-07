@@ -35,8 +35,8 @@ const intro = isCitySite
       <h1 class="mt-4 text-4xl md:text-5xl font-bold tracking-tight">{h1}</h1>
       <p class="mt-4 max-w-2xl text-lg opacity-70">{intro}</p>
       <div class="mt-6 flex gap-3 flex-wrap">
-        <a href="/products/" class="btn btn-primary rounded-full px-8">Shop All Products</a>
-        <a href="/shipping-returns/" class="btn btn-ghost rounded-full">Shipping Details</a>
+        <a href="/products/" class="btn-hard">Shop All Products</a>
+        <a href="/shipping-returns/" class="btn-hard btn-hard--ghost">Shipping Details</a>
       </div>
     </div>
   </section>
@@ -54,7 +54,7 @@ const intro = isCitySite
     <h2 class="text-2xl font-bold tracking-tight">Shop by Category in {loc.name}</h2>
     <div class="mt-4 flex flex-wrap gap-2">
       {cats.map((c) => (
-        <a href={`/${c.slug}/`} class="btn btn-outline btn-sm rounded-full">{c.title}</a>
+        <a href={`/${c.slug}/`} class="btn-hard btn-hard--ghost btn-hard--sm">{c.title}</a>
       ))}
     </div>
   </section>

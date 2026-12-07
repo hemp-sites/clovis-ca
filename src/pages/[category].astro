@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { site, categories, catalogEnabled, citySuffix } from '../lib/data.js';
+import { site, categories, catalogEnabled, citySuffix, siteUrl } from '../lib/data.js';
 
 // Динамічний маршрут верхнього рівня: /full-spectrum-cbd-oil/, /cbg-oil/ тощо.
 // Статичні сторінки (about, faq...) мають пріоритет над [category], конфліктів немає.
@@ -12,9 +12,33 @@ export function getStaticPaths() {
 
 const { cat } = Astro.props;
 const h1 = citySuffix ? `${cat.title} in ${citySuffix}` : cat.title;
+const jsonLd = siteUrl
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+          { '@type': 'ListItem', position: 2, name: 'Products', item: `${siteUrl}/products/` },
+          { '@type': 'ListItem', position: 3, name: cat.title, item: `${siteUrl}/${cat.slug}/` },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: h1,
+        itemListElement: cat.products.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: p.name,
+          url: `${siteUrl}/products/${p.id}/`,
+        })),
+      },
+    ]
+  : [];
 ---
 
-<BaseLayout title={`${h1} — ${site.brand}`} description={citySuffix ? `${cat.blurb} Delivered to ${citySuffix}.` : cat.blurb}>
+<BaseLayout title={`${h1} — ${site.brand}`} description={citySuffix ? `${cat.blurb} Delivered to ${citySuffix}.` : cat.blurb} jsonLd={jsonLd}>
   <section class="max-w-6xl mx-auto px-4 py-12">
     <div class="breadcrumbs text-sm opacity-60">
       <ul>

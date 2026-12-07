@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { site, products, priceOf, fmt, imgOf, slugOf, productMd, catalogEnabled } from '../../lib/data.js';
+import { site, products, priceOf, fmt, imgOf, slugOf, productMd, catalogEnabled, siteUrl } from '../../lib/data.js';
 import { marked } from 'marked';
 
 export function getStaticPaths() {
@@ -14,9 +14,39 @@ const related = catalogEnabled
   ? products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4)
   : [];
 const catSlug = slugOf(product.category);
+const prodImg = imgOf(product) ? `${siteUrl}${imgOf(product)}` : null;
+const jsonLd = siteUrl
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        description: product.short,
+        image: prodImg,
+        brand: { '@type': 'Brand', name: site.brand },
+        offers: {
+          '@type': 'Offer',
+          url: `${siteUrl}/products/${product.id}/`,
+          price: String(priceOf(product)),
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+          { '@type': 'ListItem', position: 2, name: 'Products', item: `${siteUrl}/products/` },
+          { '@type': 'ListItem', position: 3, name: product.category, item: `${siteUrl}/${catSlug}/` },
+          { '@type': 'ListItem', position: 4, name: product.name, item: `${siteUrl}/products/${product.id}/` },
+        ],
+      },
+    ]
+  : [];
 ---
 
-<BaseLayout title={`${product.name} — ${site.brand}`} description={product.short}>
+<BaseLayout title={`${product.name} — ${site.brand}`} description={product.short} ogImage={prodImg} ogType="product" jsonLd={jsonLd}>
   <section class="max-w-6xl mx-auto px-4 py-10">
     <div class="breadcrumbs text-sm opacity-60">
       <ul>
@@ -27,7 +57,7 @@ const catSlug = slugOf(product.category);
     </div>
 
     <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-10">
-      <div class="rounded-3xl bg-white p-8 flex items-center justify-center">
+      <div class="border border-base-content/15 bg-white p-8 flex items-center justify-center">
         {imgOf(product) && (
           <img src={imgOf(product)} alt={product.name} class="max-h-96 w-auto object-contain" width="384" height="384" />
         )}
@@ -38,10 +68,10 @@ const catSlug = slugOf(product.category);
         <p class="mt-4 text-lg opacity-70">{product.short}</p>
         <p class="mt-6 text-3xl font-bold">{fmt(priceOf(product))}</p>
         <div class="mt-6 flex gap-3 flex-wrap">
-          <a href={product.source_url} target="_blank" rel="noopener" class="btn btn-primary btn-lg rounded-full px-10">
+          <a href={product.source_url} target="_blank" rel="noopener" class="btn-hard btn-hard--lg">
             Buy Now
           </a>
-          <a href="/shipping-returns/" class="btn btn-ghost btn-lg rounded-full">Shipping & Returns</a>
+          <a href="/shipping-returns/" class="btn-hard btn-hard--ghost btn-hard--lg">Shipping & Returns</a>
         </div>
         <div class="mt-6 space-y-1 text-sm opacity-60">
           <p>✓ Free US shipping · ships in 24 hours</p>

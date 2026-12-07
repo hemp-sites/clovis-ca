@@ -1,13 +1,27 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site, defaultFaq } from '../lib/data.js';
+import { site, defaultFaq, siteUrl } from '../lib/data.js';
 
 const siteFaq = site.faq || [];
 const seen = new Set(siteFaq.map((f) => f.q.toLowerCase()));
 const faqs = [...siteFaq, ...defaultFaq.filter((f) => !seen.has(f.q.toLowerCase()))];
+
+const jsonLd = siteUrl
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      },
+    ]
+  : [];
 ---
 
-<BaseLayout title={`FAQ — ${site.brand}`} description="Frequently asked questions about lab reports (COA), extraction, spectrum types, hemp law, shipping and returns.">
+<BaseLayout title={`FAQ — ${site.brand}`} description="Frequently asked questions about lab reports (COA), extraction, spectrum types, hemp law, shipping and returns." jsonLd={jsonLd}>
   <section class="max-w-3xl mx-auto px-4 py-14">
     <p class="section-tag">Support — factual answers</p>
     <h1 class="text-4xl font-bold tracking-tight mt-3">Frequently Asked Questions</h1>

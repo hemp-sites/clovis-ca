@@ -13,9 +13,9 @@ const cats = catalogEnabled ? categories() : [];
 
     <!-- Фільтр: чистий JS по data-category, без фреймворку -->
     <div class="mt-8 flex flex-wrap gap-2" id="cat-filter">
-      <button class="btn btn-sm rounded-full btn-primary" data-cat="all">All</button>
+      <button class="chip is-active" data-cat="all">All</button>
       {cats.map((c, i) => (
-        <button class="btn btn-sm rounded-full btn-outline" data-cat={c.slug}>{c.title}</button>
+        <button class="chip" data-cat={c.slug}>{c.title}</button>
       ))}
     </div>
 
@@ -34,8 +34,7 @@ const cats = catalogEnabled ? categories() : [];
       if (!btn) return;
       const cat = btn.dataset.cat;
       document.querySelectorAll('#cat-filter button').forEach((b) => {
-        b.classList.toggle('btn-primary', b === btn);
-        b.classList.toggle('btn-outline', b !== btn);
+        b.classList.toggle('is-active', b === btn);
       });
       document.querySelectorAll('#product-grid > div').forEach((el) => {
         el.style.display = cat === 'all' || el.dataset.category === cat ? '' : 'none';
