@@ -132,7 +132,7 @@ const CATEGORY_META = {
   },
   'cbn-oil': {
     title: 'CBN Oil',
-    blurb: 'Cannabinol, valued for its calming properties and often taken in the evening as part of a wind-down routine.',
+    blurb: 'Cannabinol in a purified isolate format — 9,000mg per 30ml bottle, non-detect THC on the batch COA, CO2-extracted and third-party tested.',
   },
   'liquid-supplements': {
     title: 'Liquid Supplements',
