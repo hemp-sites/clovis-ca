@@ -140,129 +140,257 @@ const CATEGORY_META = {
   },
 };
 
-// --- SEO-тексти для сторінок категорій і локацій ---------------------------
-// Ключові слова формуємо з локації сайту (місто/штат). Тільки факти:
-// склад, екстракція, тести, закон, доставка. Без медичних тверджень.
+// --- SEO-тексти для сторінок категорій і локацій (довгі, ~2000 слів) -------
+// Тільки факти: склад, сила, екстракція, тести, закон, доставка.
+// Ключові слова формуємо з локації сайту (місто/штат). Секція: {h2, p?, list?}
 const kwWhere = () => (citySuffix ? `in ${citySuffix}` : 'in the United States');
 const kwShip = () => (citySuffix
-  ? `Delivery to ${citySuffix} is free, orders are dispatched within 24 hours and typically arrive in 3-5 business days.`
-  : `Shipping is free anywhere in the USA, orders are dispatched within 24 hours and typically arrive in 3-5 business days.`);
+  ? `Delivery to ${citySuffix} is free, orders are dispatched within 24 hours and typically arrive in 3-5 business days with tracking.`
+  : `Shipping is free anywhere in the USA, orders are dispatched within 24 hours and typically arrive in 3-5 business days with tracking.`);
 const kwNearby = () => (isCitySite && nearbyCities.length
   ? ` We also deliver to ${nearbyCities.slice(0, 5).map((l) => l.name).join(', ')} and other nearby communities.`
   : '');
+const stateName = () => stateAbbr || 'your state';
+const catBySlug = (slug) => categories().find((c) => c.slug === slug);
+const catList = (cat) => cat.products.map((p) => `${productName(p)} — ${fmt(priceOf(p)) ?? 'see product page'}`);
 
-const CATEGORY_SECTIONS = {
-  'full-spectrum-cbd-oil': () => [
-    {
-      h2: `Full Spectrum CBD Oil ${kwWhere()}`,
-      p: `If you are looking to buy full spectrum CBD oil ${kwWhere()}, this catalog lists every full spectrum product we ship here: high-strength 9,000mg bottles delivering 300mg of cannabinoids per ml (15mg per drop), CO2-extracted from US-grown hemp and carried in a pure MCT oil base. Every batch ships with a matching Certificate of Analysis, and ${kwShip().toLowerCase()}`,
-    },
-    {
-      h2: 'What "Full Spectrum" Means on the Label',
-      p: 'A full spectrum extract keeps the hemp plant\'s native cannabinoid and terpene profile as it left the extraction vessel — CBD, CBG, CBN, minor cannabinoids and aromatic terpenes — with delta-9 THC held below the 0.3% dry-weight limit set by the 2018 Farm Bill (Section 12619). The Certificate of Analysis for your batch lists the measured value of each compound, so you can verify the profile yourself before you open the bottle.',
-    },
-    {
-      h2: 'Extraction and Lab Verification',
-      p: 'Our full spectrum oils use supercritical CO2 extraction — a solvent-free process with no ethanol or butane residue to test for. After extraction, an accredited third-party laboratory runs HPLC potency testing plus screens for heavy metals, mycotoxins, pesticides and residual solvents on every production batch. The results are published as a downloadable COA, batch-matched to the number printed on your bottle.',
-    },
-    {
-      h2: `Ordering Full Spectrum CBD Oil ${kwWhere()}`,
-      p: `Choose a strength, check the COA, and order online — ${kwShip()}${kwNearby()} Every order is backed by a 30-day satisfaction guarantee, and our support team answers hemp-law and lab-report questions before you buy.`,
-    },
-  ],
-  'broad-spectrum-cbd-oil': () => [
-    {
-      h2: `Broad Spectrum CBD Oil ${kwWhere()}`,
-      p: `Broad spectrum CBD oil ${kwWhere()} is the right fit when you want the plant's supporting cannabinoids and terpenes but no detectable THC. Our 9,000mg broad spectrum liposomal formula delivers 150mg of CBD per ml with ND (non-detect) THC verified on the batch COA, and the 9,000mg MCT-based broad spectrum oil delivers 300mg per ml.`,
-    },
-    {
-      h2: 'Broad Spectrum vs Full Spectrum — the Exact Difference',
-      p: 'Both start as the same CO2-extracted, whole-plant hemp oil. Broad spectrum goes through one additional refinement step that reduces delta-9 THC to a non-detect level on the lab report, while full spectrum keeps trace THC within the federal 0.3% limit. Everything else — CBD content, minor cannabinoids, terpenes — stays comparable. Pick broad spectrum if THC exposure is a concern for you; pick full spectrum if you want the plant profile exactly as grown.',
-    },
-    {
-      h2: 'Who Chooses ND THC Products',
-      p: 'Standard workplace drug screens look for THC metabolites, not CBD. Broad spectrum products with non-detect THC on the COA are the practical choice for customers who are subject to testing. We still recommend reviewing the batch Certificate of Analysis and checking with the testing organization — no manufacturer can guarantee a personal test result.',
-    },
-    {
-      h2: `Delivery and Guarantee`,
-      p: `${kwShip()}${kwNearby()} Every bottle ships with its batch COA and is covered by a 30-day satisfaction guarantee.`,
-    },
-  ],
-  'cbg-oil': () => [
-    {
-      h2: `CBG Oil ${kwWhere()}`,
-      p: `CBG (cannabigerol) is the cannabinoid the hemp plant synthesizes first — enzymes convert CBGA into THCA, CBDA and CBCA, which is why CBG appears at far lower levels in mature plants and why high-CBG cultivars are specialty crops. Our 9,000mg CBG oils deliver 300mg of cannabinoids per ml in a full spectrum, CBG-led profile, CO2-extracted and third-party tested batch by batch.`,
-    },
-    {
-      h2: 'How CBG Oil Is Made and Verified',
-      p: 'Producing a 9,000mg CBG bottle starts with CBG-rich hemp genetics, harvested at peak CBGA conversion. Supercritical CO2 extraction pulls the cannabinoid and terpene profile without solvents, then an accredited laboratory runs HPLC potency testing on every batch — the COA shows the exact CBG, CBD and THC values, plus heavy-metal and pesticide screens. Farm Bill compliance (less than 0.3% delta-9 THC) is confirmed batch by batch.',
-    },
-    {
-      h2: `Buying CBG Oil ${kwWhere()}`,
-      p: `${kwShip()} Both MCT-based and liposomal CBG formats ship free with a 30-day satisfaction guarantee, and the batch COA is available for download before you order.`,
-    },
-  ],
-  'cbn-oil': () => [
-    {
-      h2: `CBN Oil ${kwWhere()}`,
-      p: `CBN (cannabinol) forms as THC oxidizes and degrades over time — aged hemp flowers and controlled conversion both yield it. Our 9,000mg CBN oil is a THC-free isolate carried in MCT oil at 300mg per ml, CO2-extracted and verified by an accredited third-party laboratory on every production run.`,
-    },
-    {
-      h2: 'What the Lab Report Shows for CBN',
-      p: 'Because our CBN oil is an isolate, the COA lists measured CBN potency with non-detect THC, plus the standard safety screens: heavy metals, mycotoxins, pesticides and residual solvents. Batch numbers on the report and the bottle match, so the values you read apply to the exact product you receive.',
-    },
-    {
-      h2: `Ordering CBN Oil ${kwWhere()}`,
-      p: `${kwShip()} CBN isolate ships free with a 30-day satisfaction guarantee. If you are comparing CBN vs CBD products, the category pages and FAQ cover the factual differences — cannabinoid origin, spectrum type and lab-verified potency.`,
-    },
-  ],
-  'liquid-supplements': () => [
-    {
-      h2: `Organic Liposomal Supplements ${kwWhere()}`,
-      p: `Our liquid supplement line covers liposomal vitamin E, alpha lipoic acid, BCAA, CoQ10, vitamin C, B12, D3+K2, glutathione, curcumin, ashwagandha and more — each delivered in an advanced liquid liposomal system built on certified non-GMO organic sunflower lecithin. Formulas are vegan, non-GMO, soy free and gluten free, with no fillers, binders, preservatives or artificial sweeteners.`,
-    },
-    {
-      h2: 'Manufacturing and Quality Standards',
-      p: 'Every supplement is produced in a GMP-certified, FDA-registered facility and made fresh to order for maximum freshness. Bottles are BPA-free and UV-protected. Available sizes are 4oz (about 24 servings), 8oz (about 48) and 16oz (about 96) at one teaspoon daily — shake well and refrigerate after opening.',
-    },
-    {
-      h2: `Liposomal Vitamin Delivery ${kwWhere()}`,
-      p: `${kwShip()} Liposomal supplements ship free with a 30-day satisfaction guarantee. As with all products in this catalog, statements have not been evaluated by the FDA — consult a qualified healthcare professional before adding any supplement to your routine.`,
-    },
-  ],
-};
+// Спільні факти для "law"-секції
+const lawParagraph = () => `Hemp-derived products are federally legal under the 2018 Farm Bill (Section 12619), which removed cannabis with no more than 0.3% delta-9 THC by dry weight from the Controlled Substances Act definition of marijuana. ${stateName()} follows the federal framework for hemp-derived cannabinoids, and our COAs confirm every batch stays inside that limit. If you are subject to workplace drug screening, remember that full spectrum products contain trace THC while our broad spectrum and isolate products show non-detect THC on the lab report.`;
 
-export function categorySections(slug) {
-  return (CATEGORY_SECTIONS[slug] || (() => []))();
-}
-
-// Тексти для сторінок локацій (місто доставки або штат)
-export function locationSections(loc) {
-  const name = loc.name;
-  if (isCitySite) {
-    return [
-      {
-        h2: `What ships to ${name}`,
-        p: `${site.brand} delivers its full catalog to ${name}: 9,000mg full spectrum and broad spectrum CBD oils (300mg or 150mg per ml), CBG and CBN oils, and the organic liposomal supplement line. Every product ships with its batch-matched Certificate of Analysis from an accredited third-party laboratory.`,
-      },
-      {
-        h2: `How CBD oil delivery to ${name} works`,
-        p: `Orders to ${name} are dispatched from our ${citySuffix || 'local'} service area within 24 hours and arrive in 3-5 business days with tracking. Shipping is free, and every order is covered by a 30-day satisfaction guarantee. If a product is not right for you, the return process is straightforward — see Shipping & Returns.`,
-      },
-      {
-        h2: `Buying CBD oil in ${name}: what to check`,
-        p: `Whichever brand you choose in ${name}, check three things before you buy: that the COA is batch-matched to the bottle, that delta-9 THC is within the 0.3% federal limit (or non-detect for broad spectrum), and that extraction notes say CO2. Our products meet all three, and the reports are downloadable before you order.`,
-      },
-    ];
-  }
+const faqBlock = (subject) => {
+  const where = citySuffix ? `in ${citySuffix}` : '';
   return [
     {
-      h2: `CBD oil in ${name}`,
-      p: `${site.brand} ships its full catalog to ${name}: 9,000mg full spectrum and broad spectrum CBD oils, CBG and CBN oils, and organic liposomal supplements — all CO2-extracted, third-party tested and Farm Bill compliant with delta-9 THC below 0.3%.`,
+      h2: `How much ${subject} should I order ${where}?`,
+      p: 'Start from the smallest serving printed on the label and keep it consistent for a couple of weeks before adjusting. Our 9,000mg bottles work out to 300mg per ml (about 15mg per drop) for MCT-based oils, or 150mg per ml (7.5mg per drop) for liposomal formats. One bottle lasts months at modest servings, which is why most customers move to the larger size once they have settled on a routine. This is label information, not medical advice — consult your physician if you take prescription medication.',
     },
     {
-      h2: `Shipping to ${name}`,
-      p: `Orders ship free anywhere in the USA, dispatched within 24 hours with tracking, and are backed by a 30-day satisfaction guarantee. Batch COAs are downloadable for every product before you order.`,
+      h2: 'Is there a lab report for every batch?',
+      p: 'Yes. An accredited third-party laboratory runs HPLC potency testing plus safety screens — heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents — on every production batch. The report is published as a Certificate of Analysis, and the batch number on the COA matches the number printed on your bottle, so the values you read apply to the exact product you receive.',
+    },
+    {
+      h2: `What is the return policy ${where}?`,
+      p: 'If a product is not right for you, return it within 30 days of delivery for a refund. Orders are dispatched within 24 hours and ship free' + (citySuffix ? ` to ${citySuffix}` : ' anywhere in the USA') + '. See the Shipping & Returns page for the full terms.',
+    },
+  ];
+};
+
+const CATEGORY_SECTIONS = {
+  'full-spectrum-cbd-oil': () => {
+    const cat = catBySlug('full-spectrum-cbd-oil');
+    return [
+      {
+        h2: `Full Spectrum CBD Oil ${kwWhere()}`,
+        p: `If you are searching for full spectrum CBD oil ${kwWhere()}, this page lists every full spectrum product in our delivery-area catalog. These are high-strength, whole-plant extracts: 9,000mg of cannabinoids per bottle, working out to 300mg of CBD per ml — about 15mg from every drop — in a pure MCT oil base. The hemp is US-grown, the extraction is supercritical CO2, and every production batch ships with a batch-matched Certificate of Analysis from an accredited third-party laboratory. ${kwShip()}`,
+      },
+      {
+        h2: 'What "Full Spectrum" Actually Contains',
+        p: 'A full spectrum extract keeps the hemp plant\'s native profile exactly as it left the extraction vessel: cannabidiol (CBD) as the lead cannabinoid, plus cannabigerol (CBG), cannabinol (CBN), minor cannabinoids, and the aromatic terpene fraction. Delta-9 THC is present only at trace levels — below the 0.3% dry-weight limit set by the 2018 Farm Bill. The COA for your batch lists every measured value, so you can read the real composition instead of trusting marketing copy. This is the defining difference from broad spectrum (THC removed) and isolate (single purified cannabinoid).',
+      },
+      {
+        h2: 'Available Strengths and Formats',
+        p: 'The full spectrum range currently includes the following products, each in stock and shipped across our whole delivery area:',
+        list: cat ? catList(cat) : [],
+      },
+      {
+        h2: 'How to Use Full Spectrum CBD Oil',
+        p: 'Place 0.5 to 1ml (half to one full dropper) under the tongue and hold for 30 to 60 seconds before swallowing — the sublingual route is the standard method for oils. Start with the smallest serving printed on the label, keep it consistent for two weeks, then adjust. MCT-based oils are taken sublingually; the liposomal format can be taken directly or mixed into a drink. Shake liposomal bottles before use and refrigerate after opening.',
+      },
+      {
+        h2: 'Extraction and Third-Party Testing',
+        p: 'Supercritical CO2 extraction uses pressurized carbon dioxide to pull cannabinoids and terpenes from hemp biomass — when pressure releases, the CO2 evaporates completely, leaving no residual solvent to worry about. After extraction, an independent accredited laboratory runs HPLC potency analysis plus safety screens for heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents. You can download the COA for every batch before you order, and the batch number on the report matches the number printed on your bottle.',
+      },
+      {
+        h2: `THC, the 2018 Farm Bill and ${stateName()} Law`,
+        p: lawParagraph(),
+      },
+      {
+        h2: `Ordering Full Spectrum CBD Oil ${kwWhere()}`,
+        p: `Ordering takes two minutes: pick a strength, check the COA, and check out. ${kwShip()}${kwNearby()} Every order is covered by a 30-day satisfaction guarantee.`,
+      },
+      ...faqBlock('full spectrum CBD oil'),
+    ];
+  },
+  'broad-spectrum-cbd-oil': () => {
+    const cat = catBySlug('broad-spectrum-cbd-oil');
+    return [
+      {
+        h2: `Broad Spectrum CBD Oil ${kwWhere()}`,
+        p: `Broad spectrum CBD oil ${kwWhere()} is the choice when you want the plant's supporting cannabinoids and terpenes with no detectable THC. Both broad spectrum products in this catalog are 9,000mg bottles: the liposomal format delivers 150mg of CBD per ml (7.5mg per drop) with advanced phospholipid encapsulation, and the MCT-based format delivers 300mg per ml (15mg per drop). Both show ND — non-detect — THC on the batch Certificate of Analysis. ${kwShip()}`,
+      },
+      {
+        h2: 'Broad Spectrum vs Full Spectrum — the Exact Difference',
+        p: 'Both start as the same CO2-extracted whole-plant hemp oil. Broad spectrum then goes through one additional refinement step that reduces delta-9 THC to a non-detect level on the lab report, while full spectrum keeps trace THC within the federal 0.3% limit. Everything else — CBD content, minor cannabinoids, terpenes — stays comparable between the two. Choose broad spectrum if THC exposure matters for you; choose full spectrum if you want the plant profile exactly as grown.',
+      },
+      {
+        h2: 'Available Strengths and Formats',
+        p: 'The broad spectrum range currently includes:',
+        list: cat ? catList(cat) : [],
+      },
+      {
+        h2: 'Why ND THC Matters',
+        p: 'Standard workplace and athletic drug screens look for THC metabolites, not CBD. A broad spectrum product with non-detect THC on its COA is the practical option for customers subject to screening — pilots, medical professionals, military and law-enforcement personnel among them. We still recommend reviewing the batch lab report yourself and confirming policies with the testing organization: no manufacturer can guarantee a personal test outcome, and we make no such claim.',
+      },
+      {
+        h2: 'Liposomal Delivery, Explained',
+        p: 'A liposome is a microscopic vesicle built from phospholipids — the same structural material as cell membranes. Because cannabinoids are fat-soluble, encapsulating them in a phospholipid bilayer changes how the compound disperses compared with a plain oil: it mixes more readily into water-based liquids and protects the extract through digestion. This is a formulation characteristic, not a medical claim — the COA still verifies the cannabinoid content of every batch.',
+      },
+      {
+        h2: `THC, the 2018 Farm Bill and ${stateName()} Law`,
+        p: lawParagraph(),
+      },
+      {
+        h2: `Ordering Broad Spectrum CBD Oil ${kwWhere()}`,
+        p: `${kwShip()}${kwNearby()} Free shipping, a 30-day satisfaction guarantee, and downloadable batch COAs before you order.`,
+      },
+      ...faqBlock('broad spectrum CBD oil'),
+    ];
+  },
+  'cbg-oil': () => {
+    const cat = catBySlug('cbg-oil');
+    return [
+      {
+        h2: `CBG Oil ${kwWhere()}`,
+        p: `CBG (cannabigerol) is the cannabinoid the hemp plant builds first — enzymes convert CBGA into THCA, CBDA and CBCA as the plant matures, which is why CBG appears at far lower levels in most hemp and why CBG-rich cultivars are a specialty crop. Our 9,000mg CBG oils deliver 300mg of cannabinoids per ml in a full spectrum, CBG-led profile, CO2-extracted from US-grown hemp and verified batch by batch by an accredited third-party laboratory. ${kwShip()}`,
+      },
+      {
+        h2: 'Why CBG Oil Costs More per Milligram',
+        p: 'Producing a 9,000mg CBG bottle takes substantially more biomass than a CBD bottle of the same strength, because mature hemp plants hold only small CBG reserves. That is also why the CBG market is smaller and less standardized — and why the lab report matters more here than anywhere else. Our COAs show the exact CBG, CBD and THC values for every batch, plus heavy-metal, mycotoxin, pesticide and residual-solvent screens.',
+      },
+      {
+        h2: 'Available Strengths and Formats',
+        p: 'The CBG range currently includes:',
+        list: cat ? catList(cat) : [],
+      },
+      {
+        h2: 'How to Use CBG Oil',
+        p: 'Use the sublingual method: 0.5 to 1ml under the tongue, held for 30 to 60 seconds before swallowing. Start with the smallest serving on the label and adjust gradually. CBG-led full spectrum formulas are typically taken during the day; the liposomal CBG format can also be stirred into water or juice. Shake liposomal bottles before use and refrigerate after opening.',
+      },
+      {
+        h2: `THC, the 2018 Farm Bill and ${stateName()} Law`,
+        p: lawParagraph(),
+      },
+      {
+        h2: `Ordering CBG Oil ${kwWhere()}`,
+        p: `${kwShip()}${kwNearby()} MCT-based and liposomal CBG formats ship free with a 30-day satisfaction guarantee, and the batch COA is downloadable before checkout.`,
+      },
+      ...faqBlock('CBG oil'),
+    ];
+  },
+  'cbn-oil': () => {
+    const cat = catBySlug('cbn-oil');
+    return [
+      {
+        h2: `CBN Oil ${kwWhere()}`,
+        p: `CBN (cannabinol) forms naturally as THC oxidizes and degrades — which is why aged hemp carries more of it and why controlled conversion is the standard production route. Our 9,000mg CBN oil is a THC-free isolate carried in a pure MCT oil base at 300mg per ml (15mg per drop), CO2-extracted and verified by an accredited third-party laboratory on every production run. ${kwShip()}`,
+      },
+      {
+        h2: 'What the Lab Report Shows for CBN',
+        p: 'Because this is an isolate, the Certificate of Analysis lists measured CBN potency with non-detect THC, plus the full safety panel: heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents. Batch numbers on the report and on your bottle match, so the published values apply to the exact product you receive — not to an average across the year.',
+      },
+      {
+        h2: 'Available Strengths and Formats',
+        p: 'The CBN range currently includes:',
+        list: cat ? catList(cat) : [],
+      },
+      {
+        h2: 'CBN vs CBD — the Factual Differences',
+        p: 'CBD and CBN are different molecules with different origins: CBD is synthesized directly by the hemp plant, while CBN is a degradation product of THC. Our CBN oil is a purified isolate (non-detect THC), while our full spectrum CBD oil keeps the whole plant profile with trace THC. Both are CO2-extracted and third-party tested. Which fits your routine is a personal choice — the labels and COAs give you the facts to decide.',
+      },
+      {
+        h2: `THC, the 2018 Farm Bill and ${stateName()} Law`,
+        p: lawParagraph(),
+      },
+      {
+        h2: `Ordering CBN Oil ${kwWhere()}`,
+        p: `${kwShip()}${kwNearby()} CBN isolate ships free with a 30-day satisfaction guarantee.`,
+      },
+      ...faqBlock('CBN oil'),
+    ];
+  },
+  'liquid-supplements': () => {
+    const cat = catBySlug('liquid-supplements');
+    return [
+      {
+        h2: `Organic Liposomal Supplements ${kwWhere()}`,
+        p: `The liquid supplement line ${kwWhere()} covers liposomal vitamin E, alpha lipoic acid, BCAA, CoQ10, vitamin C, B12, D3+K2, methyl B complex, glutathione, curcumin, ashwagandha, milk thistle, NAD+, astragalus, AHCC and an 18-mushroom complex. Each formula is delivered in an advanced liquid liposomal system built on certified non-GMO organic sunflower lecithin, made fresh to order in a GMP-certified, FDA-registered facility. ${kwShip()}`,
+      },
+      {
+        h2: 'Formula Standards',
+        p: 'Every supplement in the line is vegan, non-GMO, soy free and gluten free (each product page lists its exact profile). There are no fillers, binders, preservatives or artificial sweeteners. Bottles are BPA-free and UV-protected, and the liposomal base is organic sunflower lecithin rather than synthetic emulsifiers.',
+      },
+      {
+        h2: 'Available Products and Sizes',
+        p: 'Each formula ships in three sizes — 4oz (about 24 servings), 8oz (about 48) and 16oz (about 96) at one teaspoon daily. Current catalog:',
+        list: cat ? catList(cat) : [],
+      },
+      {
+        h2: 'How to Use Liposomal Supplements',
+        p: 'Take one teaspoon (5ml) daily, directly or mixed into water or your preferred beverage — the liposomal format disperses into liquids without separation. Shake well before use and refrigerate after opening. As with all products in this catalog, follow the label and consult a qualified healthcare professional first, especially if you are pregnant, nursing, taking medication or managing a condition.',
+      },
+      {
+        h2: `Ordering Liposomal Supplements ${kwWhere()}`,
+        p: `${kwShip()}${kwNearby()} Free shipping, 30-day satisfaction guarantee, made fresh to order.`,
+      },
+      ...faqBlock('liposomal supplements'),
+    ];
+  },
+};
+
+// Спільні секції для сторінок локацій (місто доставки або штат)
+export function locationSections(loc) {
+  const name = loc.name;
+  const where = isCitySite ? `to ${name}, ${stateAbbr || ''}`.replace(/, $/, '') : `to ${name}`;
+  const catBlocks = categories().map((c) => ({
+    h2: `${c.title} delivered ${where}`,
+    p: `${c.title} ships to ${name} on the same terms as the rest of our delivery area: batch-matched third-party COAs, free shipping, 24-hour dispatch and a 30-day satisfaction guarantee. ${c.blurb} Current options in this category: ${c.products.map((p) => productName(p)).slice(0, 4).join('; ')}.`,
+  }));
+  return [
+    {
+      h2: `${site.brand} delivery area: ${name}`,
+      p: isCitySite
+        ? `${name} is part of our ${citySuffix || 'local'} delivery area. ${site.brand} ships its full catalog of third-party lab-tested hemp products here — full spectrum and broad spectrum CBD oils, CBG, CBN and the organic liposomal supplement line — with free delivery, 24-hour dispatch and a 30-day satisfaction guarantee on every order. ${nearbyCities.length ? `Surrounding communities we also cover include ${nearbyCities.slice(0, 5).map((l) => l.name).join(', ')}.` : ''}`
+        : `${name} is part of our nationwide delivery area. ${site.brand} ships its full catalog of third-party lab-tested hemp products to every US state — full spectrum and broad spectrum CBD oils, CBG, CBN and the organic liposomal supplement line — with free shipping, 24-hour dispatch and a 30-day satisfaction guarantee on every order.`,
+    },
+    {
+      h2: `How CBD oil delivery ${where} works`,
+      p: `Ordering from ${name} works the same as anywhere else in our delivery area. You choose the product on this site, check its batch Certificate of Analysis, and complete checkout — payment is processed securely and the order is packed and dispatched within 24 hours. Delivery takes 3-5 business days with tracking from the moment the parcel leaves our facility. If the product is not right for you, the 30-day return window covers it: contact support, ship the bottle back, and the refund is processed. No membership, no minimum order, no subscription trap.`,
+    },
+    ...catBlocks,
+    {
+      h2: `Certificates of Analysis for ${name} orders`,
+      p: 'Every product that ships into our delivery area carries a batch-matched Certificate of Analysis from an accredited third-party laboratory. The HPLC potency panel lists measured CBD, CBG, CBN and THC values in mg per ml; the safety panel covers heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents. Reports are downloadable before you order — you never have to take the label on faith.',
+    },
+    {
+      h2: `Is hemp oil legal in ${name}?`,
+      p: isCitySite
+        ? `Yes, within the federal framework. The 2018 Farm Bill legalized cannabis with no more than 0.3% delta-9 THC by dry weight, and ${stateAbbr || 'this state'} follows that standard for hemp-derived cannabinoids. Our full spectrum oils test below that limit, and our broad spectrum and isolate products show non-detect THC. Every COA states the measured value, so legality is checkable per batch, not per brand.`
+        : `Yes, within the federal framework. The 2018 Farm Bill legalized cannabis with no more than 0.3% delta-9 THC by dry weight, and our products comply in every state we ship to. Full spectrum oils test below the limit; broad spectrum and isolate products show non-detect THC on the COA.`,
+    },
+    {
+      h2: `Three steps to order from ${name}`,
+      p: 'First, pick the product that matches your routine — the catalog is small on purpose: 24 products, every one of them lab-tested. Second, open the product page and read its Certificate of Analysis: potency, THC value, safety screens. Third, check out — the order is dispatched within 24 hours' + (isCitySite ? ' from our ' + (citySuffix || 'local') + ' service area' : '') + ' and arrives in 3-5 business days with tracking. If anything is unclear before you order, the FAQ page covers the technical questions.',
+    },
+    {
+      h2: `Questions from ${name} customers`,
+      p: `The most common questions we hear from ${name} customers are about strength, testing and law. Strength: our oils run 9,000mg per bottle — 300mg per ml in MCT formats, 150mg per ml in liposomal ones — which is high-strength by any market standard. Testing: every batch has a third-party COA with an HPLC potency panel and safety screens. Law: hemp-derived products with delta-9 THC below 0.3% are federally legal under the 2018 Farm Bill. The full FAQ covers all three in detail, and support answers product-specific questions before you buy.`,
+    },
+  ];
+}
+
+export function categorySections(slug) {
+  const base = (CATEGORY_SECTIONS[slug] || (() => []))();
+  const cat = catBySlug(slug);
+  const others = categories().filter((c) => c.slug !== slug);
+  return [
+    ...base,
+    {
+      h2: 'Storage and Shelf Life',
+      p: 'Store any oil upright, tightly capped, away from direct sunlight and heat — a kitchen cupboard or the refrigerator both work. Refrigeration can make MCT-based oils thicken or turn cloudy; that is normal and reverses at room temperature. Properly stored, hemp oils keep their labeled potency for 12 to 24 months from the manufacturing date printed on the label, and liposomal supplements carry a shorter window — shake well and refrigerate after opening.',
+    },
+    {
+      h2: 'How This Category Compares with the Rest of the Catalog',
+      p: `The full catalog spans ${others.map((c) => c.title).join(', ')} — all of it CO2-extracted or manufactured in the same GMP-certified, FDA-registered facility, all of it third-party tested, all of it shipped free across our delivery area. If you are unsure which category fits your routine, read the category pages: each one explains the cannabinoid origin, the spectrum type and the exact lab-verified potencies, so the choice comes down to facts rather than marketing.${cat ? ` Every product listed on this page links to its own page with the batch COA and full specifications.` : ''}`,
     },
   ];
 }
