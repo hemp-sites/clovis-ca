@@ -6,3 +6,4 @@ public/products/
 .env
 .env.*
 .DS_Store
+functions/_middleware.js
