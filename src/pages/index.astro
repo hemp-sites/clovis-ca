@@ -95,6 +95,56 @@ const marquee = [
     </div>
   </section>
 
+  <!-- 01b — КОМПАНІЙСЬКА ІСТОРІЯ: чому каталог з 24 продуктів -->
+  <section class="shell py-16 border-t-2 border-base-content/10">
+    <div class="reveal">
+      <p class="section-tag">01b — Why We're Small</p>
+      <h2 class="text-3xl md:text-5xl mt-3 max-w-3xl">A catalog of 24 products.<br/><span class="title-underline">On purpose.</span></h2>
+    </div>
+    <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+      <div class="space-y-5 leading-relaxed opacity-80">
+        <p>
+          {site.brand} started as customers, not sellers. After the 2018 Farm Bill opened the hemp market, we kept
+          ordering bottles whose paperwork didn't match the bottle: a Certificate of Analysis published for one
+          batch, a different batch number — or none — on the product that arrived. The market grew faster than
+          verification did, and "lab tested" on a label stopped meaning anything in particular.
+        </p>
+        <p>
+          So we built a shop around one rule: the batch number printed on your bottle must be the batch number on
+          the published report. Every product we carry is made from US-grown hemp under the 2018 Farm Bill,
+          CO2-extracted in a GMP-certified, FDA-registered facility, and listed only after its documentation passes
+          six fixed checks — from supplier lot records to the full safety panel on the COA.
+        </p>
+        <p>
+          That is why the catalog stays at 24 products: eight cannabinoid oils at 9,000mg and sixteen organic
+          liposomal supplements. Verification, done properly, is slow. We think that's a feature.
+        </p>
+        <blockquote class="border-l-4 border-primary pl-4 py-1">
+          <p class="italic">We would rather list 24 products we can defend than 240 we cannot.</p>
+          <p class="mt-2 text-sm opacity-60">— The {site.brand} standard</p>
+        </blockquote>
+        <a href="/about/" class="btn-hard btn-hard--sm">Read how we verify every batch</a>
+      </div>
+      <div>
+        <h3 class="font-display text-xl font-semibold">Six checks before a product goes live</h3>
+        <ol class="mt-4 space-y-2 opacity-80">
+          <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">1.</span>Supplier lot records and farm license under the Farm Bill program</li>
+          <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">2.</span>An unannounced sample order at full price</li>
+          <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">3.</span>Batch number on the bottle matched to the COA</li>
+          <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">4.</span>HPLC potency panel consistent with the label claim</li>
+          <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">5.</span>Safety screens: heavy metals, mycotoxins, pesticides, solvents</li>
+          <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">6.</span>Listing with a link to the batch documentation</li>
+        </ol>
+        <p class="mt-5 text-sm leading-relaxed opacity-60">
+          The market context, for scale: 14% of US adults say they use CBD products (Gallup, 2019), the value of US
+          hemp production grew 46% in a year to $417 million (USDA NASS, 2024), and US hemp-derived CBD retail sales
+          are forecast at about $2.8 billion (Brightfield Group, 2025). A market this size can afford fewer claims
+          and more certificates.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <!-- 02 — КАТЕГОРІЇ: асиметрична сітка -->
   {cats.length > 0 && (
     <section class="shell py-16 border-t-2 border-base-content/10">

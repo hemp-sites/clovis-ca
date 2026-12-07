@@ -1,27 +1,131 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../lib/data.js';
+import { site, siteUrl } from '../lib/data.js';
 ---
 
-<BaseLayout title={`About — ${site.brand}`} description={`Learn about ${site.brand}: who we are, how our hemp is grown, and why every batch is lab tested.`}>
-  <section class="max-w-3xl mx-auto px-4 py-14">
-    <h1 class="text-4xl font-bold tracking-tight">About {site.brand}</h1>
-    <div class="mt-8 space-y-5 text-base leading-relaxed opacity-80">
+<BaseLayout title={`About — ${site.brand}`} description={`How ${site.brand} verifies every batch before listing it: COA checks, third-party HPLC panels, and a catalog of 24 products built on real production data.`}>
+  <section class="shell py-14">
+    <p class="section-tag">About us</p>
+    <h1 class="text-4xl md:text-5xl font-bold tracking-tight mt-3">About {site.brand}</h1>
+
+    <div class="mt-8 space-y-5 leading-relaxed opacity-80">
       <p>
-        {site.brand} started with a simple belief: hemp-derived wellness products should be as honest as they are
-        effective. Every product we offer is made from hemp grown on certified farms in the United States under the
-        2018 Farm Bill, and every batch is third-party tested for purity and potency.
+        {site.brand} exists because of a problem we kept running into as customers: bottles whose paperwork didn't
+        match the bottle. A Certificate of Analysis would be published for one batch, and the product in the parcel
+        would carry a different batch number — or no batch number at all. After the 2018 Farm Bill opened the hemp
+        market, storefronts multiplied faster than verification did, and the gap between "lab tested" on a label and
+        an actual lab report for your actual bottle became the norm rather than the exception.
       </p>
       <p>
-        We specialize in cannabinoid oils — full spectrum and broad spectrum CBD, CBG and CBN — alongside a line of
-        organic liposomal liquid supplements produced in a GMP-certified, FDA-registered facility.
-      </p>
-      <p>
-        Free shipping on every US order, a 30-day satisfaction guarantee, and real people on support. That's the deal.
+        So we built the opposite kind of shop. Our catalog is small on purpose — 24 products: eight cannabinoid oils
+        at 9,000mg and sixteen organic liposomal supplements. Every product is made from US-grown hemp under the 2018
+        Farm Bill, processed by supercritical CO2 extraction in a GMP-certified, FDA-registered facility, and listed
+        only after its batch documentation checks out. When you order from us, the batch number printed on your
+        bottle is the batch number on the published report. That one rule drives everything else on this page.
       </p>
     </div>
 
-    <div class="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="mt-14">
+      <h2 class="text-2xl md:text-3xl font-bold tracking-tight">How a product gets into our catalog</h2>
+      <p class="mt-4 leading-relaxed opacity-80">
+        Six fixed steps stand between a supplier and a listing on this site. None of them are optional, and the
+        sequence is the same for every product we carry:
+      </p>
+      <ol class="mt-5 space-y-2 opacity-80">
+        <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">1.</span>Supplier documentation: the farm's license under the 2018 Farm Bill program and lot records for the harvest the extract came from.</li>
+        <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">2.</span>A sample order — we buy the product the way you would, unannounced and at full price, not as a curated sample.</li>
+        <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">3.</span>Batch match: the number on the sample bottle must match the batch on the published Certificate of Analysis. No match, no listing.</li>
+        <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">4.</span>COA review: the HPLC potency panel must state measured CBD, CBG, CBN and delta-9 THC in mg per ml, and the value must be consistent with the label claim.</li>
+        <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">5.</span>Safety screens: heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents must all pass on the same report.</li>
+        <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">6.</span>Listing: the product goes live with a link to its batch documentation, and we re-verify on new batches as they ship.</li>
+      </ol>
+    </div>
+
+    <div class="mt-14">
+      <h2 class="text-2xl md:text-3xl font-bold tracking-tight">What we read on every Certificate of Analysis</h2>
+      <p class="mt-4 leading-relaxed opacity-80">
+        A COA is not a marketing PDF — it is a lab report with standard panels. Here is what each panel tells us, and
+        what has to be true before a batch ships to you:
+      </p>
+      <div class="mt-5 overflow-x-auto border border-base-300">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-primary/10 text-left">
+              <th class="px-3 py-2 font-semibold border-b border-base-300">Panel</th>
+              <th class="px-3 py-2 font-semibold border-b border-base-300">What it shows</th>
+              <th class="px-3 py-2 font-semibold border-b border-base-300">Our requirement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Potency (HPLC)</td><td class="px-3 py-2 opacity-80">Measured CBD, CBG, CBN and delta-9 THC, in mg per ml and per container</td><td class="px-3 py-2 opacity-80">Consistent with the label claim; THC within the 0.3% federal limit</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Heavy metals</td><td class="px-3 py-2 opacity-80">Lead, arsenic, cadmium, mercury</td><td class="px-3 py-2 opacity-80">Pass, at state and federal thresholds</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Mycotoxins</td><td class="px-3 py-2 opacity-80">Aflatoxins, ochratoxin A</td><td class="px-3 py-2 opacity-80">Pass</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Pesticides</td><td class="px-3 py-2 opacity-80">Multi-residue panel required for hemp</td><td class="px-3 py-2 opacity-80">Pass</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Residual solvents</td><td class="px-3 py-2 opacity-80">Solvent traces from processing</td><td class="px-3 py-2 opacity-80">Zero expected for CO2-extracted oil; pass regardless</td></tr>
+            <tr class="align-top"><td class="px-3 py-2">Batch identity</td><td class="px-3 py-2 opacity-80">Batch number on the report</td><td class="px-3 py-2 opacity-80">Matches the batch printed on your bottle</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <blockquote class="mt-6 border-l-4 border-primary pl-4 py-1">
+        <p class="italic opacity-80">We would rather list 24 products we can defend than 240 we cannot. The catalog stays small because verification, done properly, is slow — and that is the point.</p>
+        <p class="mt-2 text-sm opacity-60">— The {site.brand} standard</p>
+      </blockquote>
+    </div>
+
+    <div class="mt-14">
+      <h2 class="text-2xl md:text-3xl font-bold tracking-tight">The market we operate in</h2>
+      <p class="mt-4 leading-relaxed opacity-80">
+        We think customers deserve context, not just claims. These are published figures from named sources — use
+        them to sanity-check anything anyone tells you about CBD, including us:
+      </p>
+      <div class="mt-5 overflow-x-auto border border-base-300">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-primary/10 text-left">
+              <th class="px-3 py-2 font-semibold border-b border-base-300">Fact</th>
+              <th class="px-3 py-2 font-semibold border-b border-base-300">Figure</th>
+              <th class="px-3 py-2 font-semibold border-b border-base-300">Source (year)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">US adults who say they use CBD products</td><td class="px-3 py-2 opacity-80">14%</td><td class="px-3 py-2 opacity-80">Gallup (2019)</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Most-cited reasons for use, as reported by users</td><td class="px-3 py-2 opacity-80">Pain 40%, anxiety 20%, sleep 11%, arthritis 8%</td><td class="px-3 py-2 opacity-80">Gallup (2019)</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">US adults who have consumed a CBD product</td><td class="px-3 py-2 opacity-80">Over one third</td><td class="px-3 py-2 opacity-80">NORL analysis (2026)</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Value of US hemp production</td><td class="px-3 py-2 opacity-80">$417 million (+46% year over year)</td><td class="px-3 py-2 opacity-80">USDA NASS (2024)</td></tr>
+            <tr class="align-top"><td class="px-3 py-2">US hemp-derived CBD retail sales</td><td class="px-3 py-2 opacity-80">≈ $2.8 billion (forecast)</td><td class="px-3 py-2 opacity-80">Brightfield Group (2025)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 leading-relaxed opacity-80">
+        Note what the numbers say and what they don't. They describe a large, young, still-forming market — they do
+        not describe outcomes of any product. We publish them because an honest shop shows you the same data its
+        critics would.
+      </p>
+    </div>
+
+    <div class="mt-14">
+      <h2 class="text-2xl md:text-3xl font-bold tracking-tight">Our operating promises</h2>
+      <div class="mt-5 overflow-x-auto border border-base-300">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-primary/10 text-left">
+              <th class="px-3 py-2 font-semibold border-b border-base-300">Parameter</th>
+              <th class="px-3 py-2 font-semibold border-b border-base-300">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Dispatch time</td><td class="px-3 py-2 opacity-80">Within 24 hours of ordering</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Transit time</td><td class="px-3 py-2 opacity-80">3–5 business days, tracked</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Shipping cost</td><td class="px-3 py-2 opacity-80">Free{site.city ? ' across our delivery area' : ''}</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Returns window</td><td class="px-3 py-2 opacity-80">30 days from delivery, full refund</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Lab reports</td><td class="px-3 py-2 opacity-80">Published per batch, downloadable before purchase</td></tr>
+            <tr class="align-top"><td class="px-3 py-2">Facility standard</td><td class="px-3 py-2 opacity-80">GMP-certified, FDA-registered</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-4">
       {site.benefits?.map((b) => (
         <div class="border border-base-content/15 bg-base-200/60 p-5 text-center">
           <h3 class="font-semibold text-primary">{b.title}</h3>
@@ -29,5 +133,10 @@ import { site } from '../lib/data.js';
         </div>
       ))}
     </div>
+
+    <p class="mt-10 text-sm opacity-60">
+      These statements have not been evaluated by the FDA. Our products are not intended to diagnose, treat, cure or
+      prevent any disease.
+    </p>
   </section>
 </BaseLayout>
