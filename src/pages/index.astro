@@ -16,6 +16,7 @@ const featured = catalogEnabled ? products.slice(0, 8) : [];
         {site.hero?.title_prefix} <span class="text-primary">{site.hero?.title_highlight}</span>
       </h1>
       <p class="mt-5 text-lg opacity-70 max-w-2xl mx-auto">{site.hero?.subtitle}</p>
+      {site.intro && <p class="mt-4 opacity-60 max-w-3xl mx-auto text-base">{site.intro}</p>}
       <div class="mt-8 flex gap-3 justify-center flex-wrap">
         <a href="/products/" class="btn btn-primary btn-lg rounded-full px-8">Shop Products</a>
         <a href="/about/" class="btn btn-ghost btn-lg rounded-full">Learn More</a>

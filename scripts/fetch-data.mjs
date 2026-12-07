@@ -1,7 +1,8 @@
 // Завантажує дані з центральної бази (hemp-sites/data) при зборці.
 // Змінні середовища:
 //   GH_TOKEN   — fine-grained PAT з доступом на читання до бази (обов'язковий у CI)
-//   SITE_GEO   — ринок сайту: us | au (за замовчуванням us)
+//   SITE_ID    — yaml сайту в базі: sites/<SITE_ID>.yaml (за замовчуванням us;
+//                національний hemptherapies = "us", міста = "wichita-ks", ...)
 //   DATA_REPO  — репозиторій бази (за замовчуванням hemp-sites/data)
 // Локально, якщо src/data вже заповнена, скрипт пропускає завантаження
 // (видаліть папку або передайте FORCE_FETCH=1, щоб перекачати).
@@ -11,7 +12,7 @@ import path from 'node:path';
 
 const REPO = process.env.DATA_REPO || 'hemp-sites/data';
 const BRANCH = process.env.DATA_BRANCH || 'main';
-const GEO = (process.env.SITE_GEO || 'us').toLowerCase();
+const SITE = process.env.SITE_ID || process.env.SITE_GEO || 'us';
 const TOKEN = process.env.GH_TOKEN;
 const DEST = path.resolve('src/data');
 const PUBLIC_PRODUCTS = path.resolve('public/products');
@@ -52,9 +53,9 @@ async function ghJson(relPath) {
 fs.mkdirSync(DEST, { recursive: true });
 fs.mkdirSync(PUBLIC_PRODUCTS, { recursive: true });
 
-// 1. Тексти сайту для цього гео
-fs.writeFileSync(path.join(DEST, 'site.yaml'), await ghFile(`sites/${GEO}.yaml`));
-console.log(`[fetch-data] sites/${GEO}.yaml`);
+// 1. Тексти сайту
+fs.writeFileSync(path.join(DEST, 'site.yaml'), await ghFile(`sites/${SITE}.yaml`));
+console.log(`[fetch-data] sites/${SITE}.yaml`);
 
 // 2. Каталог продуктів
 const productsYaml = (await ghFile('products.yaml')).toString();

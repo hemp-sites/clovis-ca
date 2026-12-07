@@ -10,6 +10,13 @@ export const catalog = YAML.parse(read('products.yaml'));
 export const geo = (site.geo || 'us').toLowerCase();
 export const catalogEnabled = site.catalog !== false;
 export const locations = site.locations || [];
+// Локальний сайт (1 сайт = 1 місто): site.city заданий у sites/<id>.yaml
+export const city = site.city || null;
+export const state = site.state || null;
+export const stateAbbr = site.state_abbr || null;
+export const nearbyCities = site.nearby_cities || [];
+export const isCitySite = Boolean(city);
+export const citySuffix = isCitySite ? (stateAbbr ? `${city}, ${stateAbbr}` : city) : null;
 
 export const currencySymbol = catalog.currency?.[geo] === 'AUD' ? 'A$' : '$';
 export const products = (catalog.products || []).filter((p) => p.price_us || p.price_au);

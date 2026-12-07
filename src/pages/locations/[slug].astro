@@ -1,21 +1,27 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { site, products, categories, locations, catalogEnabled } from '../../lib/data.js';
+import { site, products, categories, locations, nearbyCities, isCitySite, citySuffix, stateAbbr, catalogEnabled } from '../../lib/data.js';
 
+// Локальний сайт: сусідні міста доставки; національний: штати + великі міста
 export function getStaticPaths() {
-  return locations.map((l) => ({ params: { slug: l.slug }, props: { loc: l } }));
+  const list = isCitySite ? nearbyCities.map((c) => ({ ...c, type: c.type || 'city' })) : locations;
+  return list.map((l) => ({ params: { slug: l.slug }, props: { loc: l } }));
 }
 
 const { loc } = Astro.props;
 const cats = catalogEnabled ? categories() : [];
 const featured = catalogEnabled ? products.slice(0, 8) : [];
-const others = locations.filter((l) => l.slug !== loc.slug).slice(0, 12);
-const inState = loc.type === 'city' ? loc.state : loc.name;
+const others = (isCitySite ? nearbyCities : locations).filter((l) => l.slug !== loc.slug).slice(0, 12);
+const area = isCitySite ? citySuffix : 'the United States';
+const h1 = isCitySite ? `CBD Oil Delivery to ${loc.name}` : `Buy CBD Oil in ${loc.name}`;
+const intro = isCitySite
+  ? `${site.brand} ships its full catalog of third-party lab-tested hemp products to ${loc.name} — full spectrum and broad spectrum CBD oils, CBG, CBN and organic liposomal supplements. Free delivery from our ${area} service area, orders dispatched within 24 hours and backed by a 30-day satisfaction guarantee.`
+  : `${loc.name} customers get ${site.brand}'s full catalog of third-party lab-tested hemp products — full spectrum and broad spectrum CBD oils, CBG, CBN and organic liposomal supplements — with free shipping anywhere in the USA. Every order ships within 24 hours and is backed by a 30-day satisfaction guarantee.`;
 ---
 
 <BaseLayout
-  title={`Buy CBD Oil in ${loc.name} — ${site.brand}`}
+  title={`${h1} — ${site.brand}`}
   description={`Lab-tested CBD oil, CBG, CBN and organic supplements delivered to ${loc.name}. Free shipping, 24-hour dispatch, 30-day guarantee.`}
 >
   <section class="bg-gradient-to-b from-primary/10 to-base-100">
@@ -26,15 +32,8 @@ const inState = loc.type === 'city' ? loc.state : loc.name;
           <li><a href="/locations/">Locations</a></li>
         </ul>
       </div>
-      <h1 class="mt-4 text-4xl md:text-5xl font-bold tracking-tight">
-        Buy CBD Oil in {loc.name}
-      </h1>
-      <p class="mt-4 max-w-2xl text-lg opacity-70">
-        {loc.name} customers get {site.brand}'s full catalog of third-party lab-tested hemp products —
-        full spectrum and broad spectrum CBD oils, CBG, CBN and organic liposomal supplements — with
-        free shipping anywhere in {inState} and across the USA. Every order ships within 24 hours and
-        is backed by a 30-day satisfaction guarantee.
-      </p>
+      <h1 class="mt-4 text-4xl md:text-5xl font-bold tracking-tight">{h1}</h1>
+      <p class="mt-4 max-w-2xl text-lg opacity-70">{intro}</p>
       <div class="mt-6 flex gap-3 flex-wrap">
         <a href="/products/" class="btn btn-primary rounded-full px-8">Shop All Products</a>
         <a href="/shipping-returns/" class="btn btn-ghost rounded-full">Shipping Details</a>

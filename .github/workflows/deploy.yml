@@ -20,7 +20,7 @@ jobs:
       - run: npm ci
       - name: Build (fetch data from hemp-sites/data)
         env:
-          SITE_GEO: us
+          SITE_ID: us
           GH_TOKEN: ${{ secrets.GH_DATA_TOKEN }}
         run: npm run build
       - name: Deploy to Cloudflare Pages
