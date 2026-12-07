@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import fs from 'node:fs';
+import YAML from 'yaml';
+
+const readYaml = (p) => YAML.parse(fs.readFileSync(`src/data/${p}`, 'utf-8'));
+const site = readYaml('site.yaml');
+const catalog = readYaml('products.yaml');
+const products = (catalog.products || []).filter((p) => p.price_us || p.price_au);
+const currency = (catalog.currency && catalog.currency[site.geo.toLowerCase()]) || 'USD';
+
+const priceOf = (p) => p[`price_${site.geo.toLowerCase()}`] ?? p.price_us;
+const fmt = (v) => (v && v !== '-' ? `${currency === 'USD' ? '$' : 'A$'}${v}` : null);
+
+const imgOf = (p) => (p.image ? `/products/${p.image.split('/').pop()}` : null);
+---
+
+<BaseLayout title={`${site.brand} — Premium CBD`} description={site.hero.subtitle}>
+  <div class="navbar bg-base-200 shadow-sm">
+    <div class="flex-1">
+      <a class="btn btn-ghost text-xl">🌿 {site.brand}</a>
+    </div>
+    <div class="flex-none">
+      <ul class="menu menu-horizontal px-1">
+        <li><a href="#products">Products</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a class="btn btn-primary">Shop Now</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="hero bg-base-200">
+    <div class="hero-content text-center py-20">
+      <div class="max-w-2xl">
+        <h1 class="text-5xl font-bold">
+          {site.hero.title_prefix} <span class="text-primary">{site.hero.title_highlight}</span>
+        </h1>
+        <p class="py-6 text-lg">{site.hero.subtitle}</p>
+        <div class="flex gap-4 justify-center">
+          <a href="#products" class="btn btn-primary btn-lg">Shop Products</a>
+          <a href="#faq" class="btn btn-ghost btn-lg">Learn More</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="py-16 bg-base-100">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {site.benefits.map((b) => (
+          <div class="card bg-base-200 shadow-sm">
+            <div class="card-body">
+              <h3 class="card-title text-primary">{b.title}</h3>
+              <p class="text-sm">{b.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {site.catalog && (
+  <section id="products" class="py-16 bg-base-200">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-10">Our Products</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {products.map((p) => (
+          <div class="card bg-base-100 shadow-md">
+            {imgOf(p) && (
+              <figure class="px-4 pt-4">
+                <img src={imgOf(p)} alt={p.name} class="rounded-xl h-48 w-full object-contain" loading="lazy" />
+              </figure>
+            )}
+            <div class="card-body">
+              {p.badge && <div class="badge badge-secondary badge-sm">{p.badge}</div>}
+              <h3 class="card-title text-base">{p.name}</h3>
+              <p class="text-sm line-clamp-3">{p.short}</p>
+              {fmt(priceOf(p)) && <p class="text-xl font-semibold text-primary">{fmt(priceOf(p))}</p>}
+              <div class="card-actions justify-end">
+                <button class="btn btn-primary btn-sm">Buy Now</button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  )}
+
+  <section id="faq" class="py-16 bg-base-100">
+    <div class="max-w-3xl mx-auto px-4">
+      <h2 class="text-3xl font-bold text-center mb-10">Frequently Asked Questions</h2>
+      <div class="space-y-3">
+        {site.faq.map((f) => (
+          <div class="collapse collapse-arrow bg-base-200">
+            <input type="radio" name="faq" />
+            <div class="collapse-title text-lg font-medium">{f.q}</div>
+            <div class="collapse-content"><p>{f.a}</p></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer footer-center bg-base-300 text-base-content p-8">
+    <aside>
+      <p class="font-bold text-lg">🌿 {site.brand}</p>
+      <p class="text-sm">{site.legal}</p>
+      <p class="text-xs opacity-60">© 2025 {site.brand}. All rights reserved.</p>
+    </aside>
+  </footer>
+</BaseLayout>
