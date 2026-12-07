@@ -53,6 +53,7 @@ const jsonLd = siteUrl
         <li><a href="/">{site.brand}</a></li>
         <li><a href="/products/">Products</a></li>
         <li><a href={`/${catSlug}/`}>{product.category?.replace(/^Buy /, '')}</a></li>
+        <li class="whitespace-nowrap">{productName(product)}</li>
       </ul>
     </div>
 

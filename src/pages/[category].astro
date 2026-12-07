@@ -66,6 +66,35 @@ const sections = categorySections(cat.slug);
                 {s.list.map((item) => <li class="flex gap-2"><span class="text-secondary">▪</span>{item}</li>)}
               </ul>
             )}
+            {s.ol && (
+              <ol class="mt-4 space-y-2 opacity-80 list-outside ps-6 [counter-reset:item]">
+                {s.ol.map((item, i) => <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">{i + 1}.</span>{item}</li>)}
+              </ol>
+            )}
+            {s.table && (
+              <div class="mt-5 overflow-x-auto border border-base-300">
+                <table class="w-full text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-primary/10 text-left">
+                      {s.table.head.map((h) => <th class="px-3 py-2 font-semibold border-b border-base-300 whitespace-nowrap">{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {s.table.rows.map((row) => (
+                      <tr class="border-b border-base-300 last:border-b-0 align-top">
+                        {row.map((cell) => <td class="px-3 py-2 opacity-80">{cell}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {s.quote && (
+              <blockquote class="mt-5 border-l-4 border-primary pl-4 py-1">
+                <p class="italic opacity-80">{s.quote.text}</p>
+                {s.quote.cite && <p class="mt-2 text-sm opacity-60">— {s.quote.cite}</p>}
+              </blockquote>
+            )}
           </div>
         ))}
       </div>
