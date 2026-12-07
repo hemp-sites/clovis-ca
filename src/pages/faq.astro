@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../lib/data.js';
+---
+
+<BaseLayout title={`FAQ — ${site.brand}`} description="Frequently asked questions about CBD, shipping, legality and product quality.">
+  <section class="max-w-3xl mx-auto px-4 py-14">
+    <h1 class="text-4xl font-bold tracking-tight">Frequently Asked Questions</h1>
+    <div class="mt-8 space-y-3">
+      {site.faq?.map((f) => (
+        <div class="collapse collapse-arrow bg-base-200/60">
+          <input type="radio" name="faq-page" />
+          <div class="collapse-title font-medium">{f.q}</div>
+          <div class="collapse-content text-sm opacity-70"><p>{f.a}</p></div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../lib/data.js';
+---
+
+<BaseLayout title={`Privacy Policy — ${site.brand}`} description="How we collect, use and protect your personal information.">
+  <article class="max-w-3xl mx-auto px-4 py-14 leading-relaxed opacity-80">
+    <h1 class="text-4xl font-bold tracking-tight text-base-content">Privacy Policy</h1>
+    <p class="mt-2 text-sm">Last updated: {new Date().getFullYear()}</p>
+
+    <div class="mt-8 space-y-6">
+      <section>
+        <h2 class="text-xl font-bold text-base-content">Information We Collect</h2>
+        <p class="mt-2">We collect information you provide directly (such as your name, email address and message content when you contact us), as well as standard technical data collected automatically, including IP address, browser type and pages visited.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-bold text-base-content">How We Use Information</h2>
+        <p class="mt-2">We use collected information to operate and improve the site, respond to inquiries, analyze traffic, and comply with legal obligations. We do not sell your personal information.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-bold text-base-content">Cookies & Analytics</h2>
+        <p class="mt-2">This site may use cookies and third-party analytics services to understand usage patterns. You can disable cookies in your browser settings; the site will continue to function.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-bold text-base-content">Third-Party Links</h2>
+        <p class="mt-2">Our site links to third-party stores where purchases are completed. We are not responsible for the privacy practices of those websites; please review their policies before providing personal or payment information.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-bold text-base-content">Your Rights</h2>
+        <p class="mt-2">Depending on your jurisdiction, you may have the right to access, correct or delete personal data we hold about you. Contact us to exercise these rights.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-bold text-base-content">Contact</h2>
+        <p class="mt-2">For privacy questions regarding {site.brand}, reach out through the contact information listed on our Shipping & Returns page.</p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

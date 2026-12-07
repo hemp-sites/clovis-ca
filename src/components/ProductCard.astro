@@ -1,0 +1,27 @@
+---
+import { imgOf, fmt, priceOf } from '../lib/data.js';
+const { product } = Astro.props;
+---
+
+<a href={`/products/${product.id}/`} class="card bg-base-100 shadow-sm hover:shadow-lg transition-shadow group">
+  {imgOf(product) && (
+    <figure class="px-4 pt-4">
+      <img
+        src={imgOf(product)}
+        alt={product.name}
+        class="rounded-xl h-44 w-full object-contain bg-white group-hover:scale-[1.03] transition-transform"
+        loading="lazy"
+        width="352"
+        height="176"
+      />
+    </figure>
+  )}
+  <div class="card-body p-4">
+    <h3 class="card-title text-sm font-semibold leading-snug line-clamp-2 min-h-10">{product.name}</h3>
+    <p class="text-sm opacity-70 line-clamp-2">{product.short}</p>
+    <div class="flex items-center justify-between mt-2">
+      {fmt(priceOf(product)) && <p class="text-lg font-bold">{fmt(priceOf(product))}</p>}
+      <span class="btn btn-primary btn-sm rounded-full">View</span>
+    </div>
+  </div>
+</a>

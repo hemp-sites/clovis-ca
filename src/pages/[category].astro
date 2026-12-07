@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { site, categories, catalogEnabled } from '../lib/data.js';
+
+// Динамічний маршрут верхнього рівня: /full-spectrum-cbd-oil/, /cbg-oil/ тощо.
+// Статичні сторінки (about, faq...) мають пріоритет над [category], конфліктів немає.
+export function getStaticPaths() {
+  if (!catalogEnabled) return [];
+  return categories().map((c) => ({ params: { category: c.slug }, props: { cat: c } }));
+}
+
+const { cat } = Astro.props;
+---
+
+<BaseLayout title={`${cat.title} — ${site.brand}`} description={cat.blurb}>
+  <section class="max-w-6xl mx-auto px-4 py-12">
+    <div class="breadcrumbs text-sm opacity-60">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/products/">Products</a></li>
+      </ul>
+    </div>
+    <h1 class="mt-4 text-4xl font-bold tracking-tight">{cat.title}</h1>
+    <p class="mt-3 max-w-2xl opacity-70">{cat.blurb}</p>
+    <p class="mt-2 text-sm opacity-50">{cat.products.length} products</p>
+
+    <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {cat.products.map((p) => <ProductCard product={p} />)}
+    </div>
+
+    <div class="mt-12">
+      <a href="/products/" class="link link-primary">← Browse all products</a>
+    </div>
+  </section>
+</BaseLayout>

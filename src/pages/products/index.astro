@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { site, products, categories, catalogEnabled } from '../../lib/data.js';
+
+const cats = catalogEnabled ? categories() : [];
+---
+
+<BaseLayout title={`All Products — ${site.brand}`} description={`Browse the full ${site.brand} catalog: CBD oils, CBG, CBN and organic liquid supplements.`}>
+  <section class="max-w-6xl mx-auto px-4 py-12">
+    <h1 class="text-4xl font-bold tracking-tight">All Products</h1>
+    <p class="mt-2 opacity-70">{products.length} products · free US shipping · 30-day guarantee</p>
+
+    <!-- Фільтр: чистий JS по data-category, без фреймворку -->
+    <div class="mt-8 flex flex-wrap gap-2" id="cat-filter">
+      <button class="btn btn-sm rounded-full btn-primary" data-cat="all">All</button>
+      {cats.map((c, i) => (
+        <button class="btn btn-sm rounded-full btn-outline" data-cat={c.slug}>{c.title}</button>
+      ))}
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="product-grid">
+      {products.map((p) => (
+        <div data-category={p.category}>
+          <ProductCard product={p} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    document.getElementById('cat-filter')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-cat]');
+      if (!btn) return;
+      const cat = btn.dataset.cat;
+      document.querySelectorAll('#cat-filter button').forEach((b) => {
+        b.classList.toggle('btn-primary', b === btn);
+        b.classList.toggle('btn-outline', b !== btn);
+      });
+      document.querySelectorAll('#product-grid > div').forEach((el) => {
+        el.style.display = cat === 'all' || el.dataset.category === cat ? '' : 'none';
+      });
+    });
+  </script>
+</BaseLayout>

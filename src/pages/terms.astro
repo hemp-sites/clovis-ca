@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../lib/data.js';
+---
+
+<BaseLayout title={`Terms of Service — ${site.brand}`} description="Terms and conditions for using this website.">
+  <article class="max-w-3xl mx-auto px-4 py-14 leading-relaxed opacity-80">
+    <h1 class="text-4xl font-bold tracking-tight text-base-content">Terms of Service</h1>
+    <p class="mt-2 text-sm">Last updated: {new Date().getFullYear()}</p>
+
+    <div class="mt-8 space-y-6">
+      <section>
+        <h2 class="text-xl font-bold text-base-content">Acceptance of Terms</h2>
+        <p class="mt-2">By accessing this website you agree to these terms. If you do not agree, please do not use the site.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-bold text-base-content">Informational Purpose</h2>
+        <p class="mt-2">This website provides information about hemp-derived products. Statements on this site have not been evaluated by the FDA. Products are not intended to diagnose, treat, cure or prevent any disease. Consult a physician before use, especially if you are pregnant, nursing, or taking medication.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-bold text-base-content">Purchases</h2>
+        <p class="mt-2">Purchases are completed on third-party storefronts linked from this site. Those transactions are governed by the storefront's own terms, pricing and policies.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-bold text-base-content">Intellectual Property</h2>
+        <p class="mt-2">All content on this site — text, design, logos and imagery — is the property of {site.brand} and may not be reproduced without permission.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-bold text-base-content">Limitation of Liability</h2>
+        <p class="mt-2">{site.brand} shall not be liable for any indirect, incidental or consequential damages arising from the use of this website or the information presented on it.</p>
+      </section>
+      <section>
+        <h2 class="text-xl font-bold text-base-content">Changes</h2>
+        <p class="mt-2">We may update these terms from time to time. Continued use of the site after changes constitutes acceptance of the revised terms.</p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

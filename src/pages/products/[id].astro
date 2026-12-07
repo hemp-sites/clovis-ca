@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { site, products, priceOf, fmt, imgOf, slugOf, productMd, catalogEnabled } from '../../lib/data.js';
+import { marked } from 'marked';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { id: p.id }, props: { product: p } }));
+}
+
+const { product } = Astro.props;
+const descriptionHtml = marked.parse(productMd(product.id));
+const related = catalogEnabled
+  ? products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4)
+  : [];
+const catSlug = slugOf(product.category);
+---
+
+<BaseLayout title={`${product.name} — ${site.brand}`} description={product.short}>
+  <section class="max-w-6xl mx-auto px-4 py-10">
+    <div class="breadcrumbs text-sm opacity-60">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/products/">Products</a></li>
+        <li><a href={`/${catSlug}/`}>{product.category?.replace(/^Buy /, '')}</a></li>
+      </ul>
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-10">
+      <div class="rounded-3xl bg-white p-8 flex items-center justify-center">
+        {imgOf(product) && (
+          <img src={imgOf(product)} alt={product.name} class="max-h-96 w-auto object-contain" width="384" height="384" />
+        )}
+      </div>
+
+      <div>
+        <h1 class="text-3xl md:text-4xl font-bold tracking-tight leading-tight">{product.name}</h1>
+        <p class="mt-4 text-lg opacity-70">{product.short}</p>
+        <p class="mt-6 text-3xl font-bold">{fmt(priceOf(product))}</p>
+        <div class="mt-6 flex gap-3 flex-wrap">
+          <a href={product.source_url} target="_blank" rel="noopener" class="btn btn-primary btn-lg rounded-full px-10">
+            Buy Now
+          </a>
+          <a href="/shipping-returns/" class="btn btn-ghost btn-lg rounded-full">Shipping & Returns</a>
+        </div>
+        <div class="mt-6 space-y-1 text-sm opacity-60">
+          <p>✓ Free US shipping · ships in 24 hours</p>
+          <p>✓ 30-day satisfaction guarantee</p>
+          <p>✓ Third-party lab tested</p>
+        </div>
+      </div>
+    </div>
+
+    {descriptionHtml && (
+      <article class="mt-14 max-w-3xl prose prose-sm max-w-none">
+        <h2 class="text-2xl font-bold tracking-tight mb-4">Product Details</h2>
+        <Fragment set:html={descriptionHtml} />
+      </article>
+    )}
+
+    {related.length > 0 && (
+      <div class="mt-16">
+        <h2 class="text-2xl font-bold tracking-tight mb-6">You may also like</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {related.map((p) => <ProductCard product={p} />)}
+        </div>
+      </div>
+    )}
+  </section>
+</BaseLayout>
