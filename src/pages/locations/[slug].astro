@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { site, products, categories, locations, nearbyCities, isCitySite, citySuffix, stateAbbr, catalogEnabled } from '../../lib/data.js';
+import { site, products, categories, locations, nearbyCities, isCitySite, citySuffix, stateAbbr, catalogEnabled, locationSections } from '../../lib/data.js';
 
 // Локальний сайт: сусідні міста доставки; національний: штати + великі міста
 export function getStaticPaths() {
@@ -14,6 +14,7 @@ const cats = catalogEnabled ? categories() : [];
 const featured = catalogEnabled ? products.slice(0, 8) : [];
 const others = (isCitySite ? nearbyCities : locations).filter((l) => l.slug !== loc.slug).slice(0, 12);
 const area = isCitySite ? citySuffix : 'the United States';
+const sections = locationSections(loc);
 const h1 = isCitySite ? `CBD Oil Delivery to ${loc.name}` : `Buy CBD Oil in ${loc.name}`;
 const intro = isCitySite
   ? `${site.brand} ships its full catalog of third-party lab-tested hemp products to ${loc.name} — full spectrum and broad spectrum CBD oils, CBG, CBN and organic liposomal supplements. Free delivery from our ${area} service area, orders dispatched within 24 hours and backed by a 30-day satisfaction guarantee.`
@@ -33,7 +34,7 @@ const intro = isCitySite
         </ul>
       </div>
       <h1 class="mt-4 text-4xl md:text-5xl font-bold tracking-tight">{h1}</h1>
-      <p class="mt-4 max-w-2xl text-lg opacity-70">{intro}</p>
+      <p class="mt-4 text-lg opacity-70">{intro}</p>
       <div class="mt-6 flex gap-3 flex-wrap">
         <a href="/products/" class="btn-hard">Shop All Products</a>
         <a href="/shipping-returns/" class="btn-hard btn-hard--ghost">Shipping Details</a>
@@ -57,6 +58,17 @@ const intro = isCitySite
         <a href={`/${c.slug}/`} class="btn-hard btn-hard--ghost btn-hard--sm">{c.title}</a>
       ))}
     </div>
+
+    {sections.length > 0 && (
+      <div class="mt-14 max-w-4xl">
+        {sections.map((s) => (
+          <div class="mt-10">
+            <h2 class="text-2xl font-bold tracking-tight">{s.h2}</h2>
+            <p class="mt-4 leading-relaxed opacity-80">{s.p}</p>
+          </div>
+        ))}
+      </div>
+    )}
   </section>
 
   <section class="bg-base-200/50">
