@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site, defaultFaq, siteUrl } from '../lib/data.js';
+import { site, defaultFaq, siteUrl, SITE_KEY } from '../lib/data.js';
 
 const siteFaq = site.faq || [];
 const seen = new Set(siteFaq.map((f) => f.q.toLowerCase()));
@@ -25,7 +25,13 @@ const jsonLd = siteUrl
   <section class="max-w-3xl mx-auto px-4 py-14">
     <p class="section-tag">Support — factual answers</p>
     <h1 class="text-4xl font-bold tracking-tight mt-3">Frequently Asked Questions</h1>
-    <p class="mt-3 opacity-70">{faqs.length} questions about testing, hemp law and delivery. Nothing here is medical advice — for health decisions, consult your physician.</p>
+    {SITE_KEY === 'sacramento' ? (
+      <p class="mt-3 opacity-70">{faqs.length} questions, answered the way we price: from documents and measured numbers, not slogans. Nothing here is medical advice — for health decisions, consult your physician.</p>
+    ) : SITE_KEY === 'clovis' ? (
+      <p class="mt-3 opacity-70">{faqs.length} plain answers about lab reports, the law and delivery. No fine print and no medical advice — for health decisions, see your physician.</p>
+    ) : (
+      <p class="mt-3 opacity-70">{faqs.length} questions about testing, hemp law and delivery. Nothing here is medical advice — for health decisions, consult your physician.</p>
+    )}
     <div class="mt-8 space-y-3">
       {faqs.map((f) => (
         <details class="cool-faq bg-base-100 border border-base-content/15 p-4">

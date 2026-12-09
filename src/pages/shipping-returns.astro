@@ -1,11 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../lib/data.js';
+import { site, SITE_KEY } from '../lib/data.js';
 ---
 
 <BaseLayout title={`Shipping & Returns — ${site.brand}`} description="Free US shipping on every order, 24-hour dispatch, and a 30-day satisfaction guarantee.">
   <section class="max-w-3xl mx-auto px-4 py-14">
     <h1 class="text-4xl font-bold tracking-tight">Shipping & Returns</h1>
+    {SITE_KEY === 'sacramento' ? (
+      <p class="mt-3 opacity-70">The logistics terms behind every price on this site: dispatch within 24 hours, 3–5 business days in transit, a 30-day refund window — published in full, the same way the batch certificates are.</p>
+    ) : SITE_KEY === 'clovis' ? (
+      <p class="mt-3 opacity-70">Here's exactly how your order travels and what happens if it's not right — no fine print, just the terms we keep on every parcel we ship.</p>
+    ) : (
+      <p class="mt-3 opacity-70">These are the logistics terms attached to every verified batch we list — dispatch, transit, and the refund window, stated before you order.</p>
+    )}
 
     <div class="mt-10 space-y-10">
       <div>

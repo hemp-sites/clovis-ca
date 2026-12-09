@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site, siteUrl } from '../lib/data.js';
+import { site, siteUrl, SITE_KEY } from '../lib/data.js';
 ---
 
 <BaseLayout title={`About — ${site.brand}`} description={`How ${site.brand} verifies every batch before listing it: COA checks, third-party HPLC panels, and a catalog of 8 products built on real production data.`}>
@@ -16,13 +16,31 @@ import { site, siteUrl } from '../lib/data.js';
         market, storefronts multiplied faster than verification did, and the gap between "lab tested" on a label and
         an actual lab report for your actual bottle became the norm rather than the exception.
       </p>
-      <p>
-        So we built the opposite kind of shop. Our catalog is small on purpose — 8 products: eight cannabinoid oils
-        at 9,000mg, nothing else. Every product is made from US-grown hemp under the 2018
-        Farm Bill, processed by supercritical CO2 extraction in a GMP-certified, FDA-registered facility, and listed
-        only after its batch documentation checks out. When you order from us, the batch number printed on your
-        bottle is the batch number on the published report. That one rule drives everything else on this page.
-      </p>
+      {SITE_KEY === 'sacramento' ? (
+        <p>
+          The opposite of that market is a shop where every price is derived: batch content measured by a
+          third-party laboratory, price per mg computed from the measurement, catalog capped at 8 products — eight
+          cannabinoid oils at 9,000mg. US-grown hemp under the 2018 Farm Bill, supercritical CO2 extraction in a
+          GMP-certified, FDA-registered facility, and a listing only after the batch documentation checks out. On
+          this page we publish the figures and the method, so the math can be checked line by line.
+        </p>
+      ) : SITE_KEY === 'clovis' ? (
+        <p>
+          So we did it the neighborly way: we only sell what we can vouch for, one bottle at a time. The shelf
+          holds 8 products — eight oils at 9,000mg, nothing else. US-grown hemp under the 2018 Farm Bill,
+          supercritical CO2 extraction in a GMP-certified, FDA-registered facility, and nothing listed until its
+          batch paperwork checks out. The batch number on your bottle is the number on the published report — that
+          simple promise runs everything else on this page.
+        </p>
+      ) : (
+        <p>
+          So we built the opposite kind of shop. Our catalog is small on purpose — 8 products: eight cannabinoid oils
+          at 9,000mg, nothing else. Every product is made from US-grown hemp under the 2018
+          Farm Bill, processed by supercritical CO2 extraction in a GMP-certified, FDA-registered facility, and listed
+          only after its batch documentation checks out. When you order from us, the batch number printed on your
+          bottle is the batch number on the published report. That one rule drives everything else on this page.
+        </p>
+      )}
     </div>
 
     <div class="mt-14">
@@ -43,10 +61,23 @@ import { site, siteUrl } from '../lib/data.js';
 
     <div class="mt-14">
       <h2 class="text-2xl md:text-3xl font-bold tracking-tight">What we read on every Certificate of Analysis</h2>
-      <p class="mt-4 leading-relaxed opacity-80">
-        A COA is not a marketing PDF — it is a lab report with standard panels. Here is what each panel tells us, and
-        what has to be true before a batch ships to you:
-      </p>
+      {SITE_KEY === 'sacramento' ? (
+        <p class="mt-4 leading-relaxed opacity-80">
+          The COA is the source document our per-mg pricing is computed from, so it is worth reading the way an
+          auditor would: standard panels, measured values, pass thresholds. Here is what each panel shows and what
+          must be true before a batch is listed:
+        </p>
+      ) : SITE_KEY === 'clovis' ? (
+        <p class="mt-4 leading-relaxed opacity-80">
+          A COA is just a lab report with standard panels — nothing mysterious. Here is what each panel tells you,
+          and what has to be true before a batch makes it onto our shelf:
+        </p>
+      ) : (
+        <p class="mt-4 leading-relaxed opacity-80">
+          A COA is not a marketing PDF — it is a lab report with standard panels. Here is what each panel tells us, and
+          what has to be true before a batch ships to you:
+        </p>
+      )}
       <div class="mt-5 overflow-x-auto border border-base-300">
         <table class="w-full text-sm border-collapse">
           <thead>
@@ -75,12 +106,35 @@ import { site, siteUrl } from '../lib/data.js';
     <div class="mt-14" id="lab-reports">
       <h2 class="text-2xl md:text-3xl font-bold tracking-tight">How to get the COA for your batch</h2>
       <p class="mt-4 leading-relaxed opacity-80">
-        Every batch of every product we list has its own Certificate of Analysis, and the batch number printed on
-        your bottle matches the number on the report. To read the report for a specific batch, write to
-        <a class="link link-primary" href={`mailto:support@${(site.brand || '').toLowerCase().replace(/[^a-z0-9]+/g, '')}.com`}>our support email</a>
-        with the product name and batch number — before you order or after the parcel arrives — and we send the COA
-        back to you. If the batch number on your bottle ever fails to match the report we send, that is grounds for a
-        full refund under our 30-day guarantee.
+        {SITE_KEY === 'sacramento' ? (
+          <>
+            Every price on this site assumes a measured batch, so the measurement is available on demand: each
+            production batch has its own Certificate of Analysis, keyed to the batch number printed on the bottle.
+            Write to
+            <a class="link link-primary" href={`mailto:support@${(site.brand || '').toLowerCase().replace(/[^a-z0-9]+/g, '')}.com`}>our support email</a>
+            with the product name and batch number — before ordering or after delivery — and the COA comes back to
+            you. A bottle whose number fails to match its report is grounds for a full refund under the 30-day
+            guarantee.
+          </>
+        ) : SITE_KEY === 'clovis' ? (
+          <>
+            Every batch of every product we list has its own Certificate of Analysis, and the batch number printed on
+            your bottle matches the number on the report. Want to see it? Write to
+            <a class="link link-primary" href={`mailto:support@${(site.brand || '').toLowerCase().replace(/[^a-z0-9]+/g, '')}.com`}>our support email</a>
+            with the product name and batch number — before you buy or after the box shows up — and we'll send the
+            report right over. And if the number on your bottle ever doesn't match the report, that's a full refund
+            under the 30-day guarantee, no argument.
+          </>
+        ) : (
+          <>
+            Every batch of every product we list has its own Certificate of Analysis, and the batch number printed on
+            your bottle matches the number on the report. To read the report for a specific batch, write to
+            <a class="link link-primary" href={`mailto:support@${(site.brand || '').toLowerCase().replace(/[^a-z0-9]+/g, '')}.com`}>our support email</a>
+            with the product name and batch number — before you order or after the parcel arrives — and we send the COA
+            back to you. If the batch number on your bottle ever fails to match the report we send, that is grounds for a
+            full refund under our 30-day guarantee.
+          </>
+        )}
       </p>
     </div>
 

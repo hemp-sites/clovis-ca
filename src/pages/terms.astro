@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../lib/data.js';
+import { site, SITE_KEY } from '../lib/data.js';
 ---
 
 <BaseLayout title={`Terms of Service — ${site.brand}`} description="Terms of use: orders completed on third-party storefronts, shipping terms, the 30-day satisfaction guarantee and limitation of liability.">
@@ -15,7 +15,13 @@ import { site } from '../lib/data.js';
       </section>
       <section>
         <h2 class="text-xl font-bold text-base-content">Informational Purpose</h2>
-        <p class="mt-2">This website provides information about hemp-derived products. Statements on this site have not been evaluated by the FDA. Products are not intended to diagnose, treat, cure or prevent any disease. Consult a physician before use, especially if you are pregnant, nursing, or taking medication.</p>
+        {SITE_KEY === 'sacramento' ? (
+          <p class="mt-2">This site publishes product information, market benchmarks and batch documentation — as data, not as guidance. Statements here have not been evaluated by the FDA; nothing here diagnoses, treats, cures or prevents any disease. Consult a physician before use, especially if pregnant, nursing, or taking medication.</p>
+        ) : SITE_KEY === 'clovis' ? (
+          <p class="mt-2">Everything on this site is information about hemp-derived products, not advice of any kind. The FDA hasn't evaluated these statements, and nothing here treats, cures or prevents a disease. Talk to your physician before use — particularly if you're pregnant, nursing, or on medication.</p>
+        ) : (
+          <p class="mt-2">This website provides information about hemp-derived products. Statements on this site have not been evaluated by the FDA. Products are not intended to diagnose, treat, cure or prevent any disease. Consult a physician before use, especially if you are pregnant, nursing, or taking medication.</p>
+        )}
       </section>
       <section>
         <h2 class="text-xl font-bold text-base-content">Purchases</h2>

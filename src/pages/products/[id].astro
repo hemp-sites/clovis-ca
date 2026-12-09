@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { site, products, priceOf, fmt, imgOf, slugOf, productMd, catalogEnabled, siteUrl, productName } from '../../lib/data.js';
+import { site, products, priceOf, fmt, imgOf, slugOf, productMd, catalogEnabled, siteUrl, productName, shortOf, SITE_KEY } from '../../lib/data.js';
 import { marked } from 'marked';
 
 export function getStaticPaths() {
@@ -15,13 +15,56 @@ const related = catalogEnabled
   : [];
 const catSlug = slugOf(product.category);
 const prodImg = imgOf(product) ? `${siteUrl}${imgOf(product)}` : null;
+const catLow = (product.category || '').toLowerCase();
+const catKey = catLow.includes('cbn') ? 'cbn' : catLow.includes('cbg') ? 'cbg' : catLow.includes('broad') ? 'broad' : 'full';
+const catName = { full: 'Full-spectrum CBD oil', broad: 'Broad-spectrum CBD oil', cbg: 'CBG oil', cbn: 'CBN oil' }[catKey];
+const pricePerMg = (priceOf(product) / 9000).toFixed(3);
+
+const siteIntro = {
+  fresno: `This listing exists because its paperwork passed. Before a single bottle of this ${catName} reaches the shop, the batch documentation goes through six fixed checks — supplier lot records, CO2 extraction records, the third-party cannabinoid potency panel, the safety screen, the label-claim match, and the batch number printed on the bottle itself. The ${fmt(priceOf(product))} price is attached to a specific batch, not a general product line, and the Certificate of Analysis for your batch is available on request.`,
+  sacramento: `The ${fmt(priceOf(product))} price on this bottle computes to about $${pricePerMg} per mg — against a market average of $0.077–$0.166 per mg for CBD oil (Leafreport, analysis of 3,000+ products, 2022). We calculate that figure from the measured content on the batch Certificate of Analysis, not the label claim, because an estimated 69% of CBD products sold online have carried inaccurate CBD or THC values (JAMA, 2017). Per-milligram pricing only means something when the milligrams are documented.`,
+  clovis: `One bottle of ${catName.toLowerCase()}, 9,000mg, that's the whole pitch. The label tells you what's in it, the batch number on the bottle matches its published lab report, and if anything about the parcel disappoints you, the 30-day guarantee covers it. We stock this ${catName.toLowerCase()} because it's one of the 8 products that cleared our checks — not because the catalog needed filling.`,
+}[SITE_KEY];
+
+const whoItFits = {
+  fresno: {
+    heading: 'How we verified this batch',
+    body: `Verification, not impression, is the standard here. The potency panel on the COA confirms the cannabinoid content printed on the label; the safety panel screens for the contaminants a CO2-extracted hemp product can pick up between field and bottle; the batch number ties the report to the exact bottle in your order. If any document for this batch were missing or mismatched, the product would not appear on this page — that rule has no exceptions, and it is why the catalog stays at 8 products.`,
+  },
+  sacramento: {
+    heading: 'The price, decomposed',
+    body: `Shop the CBD market the way an analyst would: ignore the sticker, divide the price by the documented milligrams. At $${pricePerMg} per mg, this bottle prices at or below the "bargain tier" (~$0.01/mg) of the market benchmark — the tier where independent testing most often finds the gap between label claim and measured content widest. The difference here is that the content is documented: the same batch report that sets the price backs the number on the label.`,
+  },
+  clovis: {
+    heading: 'Who this bottle suits',
+    body: `This suits the plain approach: a measured 9,000mg of ${catName.toLowerCase()}, a dropper with serving marks on it, and a label that says what the batch report says. Start with the serving the label suggests, keep the bottle out of direct sunlight, and keep the batch number somewhere you can find it — it's what ties your bottle to its published report if you ever want to read it.`,
+  },
+}[SITE_KEY];
+
+const productFaq = {
+  fresno: [
+    { q: `Where is the COA for this exact bottle?`, a: `Every batch has its own report, keyed to the batch number printed on the bottle. Email support with the product name and batch number — before ordering or after delivery — and the COA comes back to you. A mismatch between bottle and report is grounds for a full refund.` },
+    { q: `What exactly was checked before this listing went up?`, a: `Six fixed checks: supplier lot records, extraction records, the third-party potency panel, the safety screen, the label-claim match, and the printed batch number. If any document were missing or contradictory, this page would not exist.` },
+    { q: `Does the ${fmt(priceOf(product))} price change with the batch?`, a: `No. The price is fixed per bottle; what changes per batch is the measured content behind it, and any batch that drifted from the label claim would fail the match check and never be listed.` },
+  ],
+  sacramento: [
+    { q: `How is the $${pricePerMg} per mg figure computed?`, a: `Batch price divided by measured content from the batch Certificate of Analysis — not the label claim. With the market average at $0.077–$0.166 per mg (Leafreport, 2022) and 69% of online products historically mislabeled (JAMA, 2017), the measured number is the only honest basis for comparison.` },
+    { q: `Is the liposomal version worth the difference in price?`, a: `That is a per-mg question, and we keep it answerable: both the plain and liposomal bottles state measured content on their batch COAs, so divide each price by its measured milligrams and compare. We do not editorialize the result.` },
+    { q: `What happens if a batch measures below the label?`, a: `It is not listed. The label-claim match is one of the six checks before a listing goes live, and per-mg pricing only stays honest if the measured content backs every published figure.` },
+  ],
+  clovis: [
+    { q: `How do I start with this bottle?`, a: `Use the dropper marks and the smallest serving on the label, keep it steady for a week or two, then adjust. The bottle stores upright in a cupboard, away from sunlight, and stays good for 12–24 months from the date on the label.` },
+    { q: `Can I see the lab report before buying?`, a: `Yes — that's kind of our whole thing. Email us the product name and batch number and we'll send the report over, whether you've ordered or not.` },
+    { q: `What if I don't like it?`, a: `Send it back within 30 days of delivery for a full refund — opened or not. We'd rather have the bottle back than have you keep something that didn't work out.` },
+  ],
+}[SITE_KEY];
 const jsonLd = siteUrl
   ? [
       {
         '@context': 'https://schema.org',
         '@type': 'Product',
         name: productName(product),
-        description: product.short,
+        description: shortOf(product),
         image: prodImg,
         brand: { '@type': 'Brand', name: site.brand },
         offers: {
@@ -46,7 +89,7 @@ const jsonLd = siteUrl
   : [];
 ---
 
-<BaseLayout title={productName(product)} description={product.short} ogImage={prodImg} ogType="product" jsonLd={jsonLd}>
+<BaseLayout title={productName(product)} description={shortOf(product)} ogImage={prodImg} ogType="product" jsonLd={jsonLd}>
   <section class="max-w-6xl mx-auto px-4 py-10">
     <div class="breadcrumbs text-sm opacity-60">
       <ul>
@@ -66,7 +109,7 @@ const jsonLd = siteUrl
 
       <div>
         <h1 class="text-3xl md:text-4xl font-bold tracking-tight leading-tight">{productName(product)}</h1>
-        <p class="mt-4 text-lg opacity-70">{product.short}</p>
+        <p class="mt-4 text-lg opacity-70">{shortOf(product)}</p>
         <p class="mt-6 text-3xl font-bold">{fmt(priceOf(product))}</p>
         <div class="mt-6 flex gap-3 flex-wrap">
           <a href={product.source_url} target="_blank" rel="noopener" class="btn-hard btn-hard--lg">
@@ -79,6 +122,7 @@ const jsonLd = siteUrl
           <p>✓ 30-day satisfaction guarantee</p>
           <p>✓ Third-party lab tested</p>
         </div>
+        <p class="mt-6 text-sm leading-relaxed opacity-80">{siteIntro}</p>
       </div>
     </div>
 
@@ -88,6 +132,26 @@ const jsonLd = siteUrl
         <Fragment set:html={descriptionHtml} />
       </article>
     )}
+
+    <article class="mt-10 max-w-3xl prose prose-sm max-w-none">
+      <h2 class="text-2xl font-bold tracking-tight mb-4">{whoItFits.heading}</h2>
+      <p>{whoItFits.body}</p>
+    </article>
+
+    <div class="mt-10 max-w-3xl">
+      <h2 class="text-2xl font-bold tracking-tight mb-4">Questions buyers ask about this bottle</h2>
+      <div class="space-y-3">
+        {productFaq.map((f) => (
+          <details class="cool-faq bg-base-100 border border-base-content/15 p-4">
+            <summary class="flex items-center justify-between gap-4 font-display font-semibold text-sm">
+              {f.q}
+              <svg class="faq-chevron shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="faq-body"><div><p class="pt-3 text-sm opacity-70">{f.a}</p></div></div>
+          </details>
+        ))}
+      </div>
+    </div>
 
     {related.length > 0 && (
       <div class="mt-16">

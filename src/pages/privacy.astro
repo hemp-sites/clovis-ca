@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../lib/data.js';
+import { site, SITE_KEY } from '../lib/data.js';
 ---
 
 <BaseLayout title={`Privacy Policy — ${site.brand}`} description="How we collect, use and protect your personal information: order data, analytics, cookies and your rights under US privacy law.">
@@ -11,7 +11,13 @@ import { site } from '../lib/data.js';
     <div class="mt-8 space-y-6">
       <section>
         <h2 class="text-xl font-bold text-base-content">Information We Collect</h2>
-        <p class="mt-2">We collect information you provide directly (such as your name, email address and message content when you contact us), as well as standard technical data collected automatically, including IP address, browser type and pages visited.</p>
+        {SITE_KEY === 'sacramento' ? (
+          <p class="mt-2">We collect what a documentation-first shop needs: the details you give us directly (name, email address, message content), plus standard technical data — IP address, browser type, pages visited — that analytics tools record automatically. Nothing more is gathered, because nothing more is needed to publish batch certificates and prices.</p>
+        ) : SITE_KEY === 'clovis' ? (
+          <p class="mt-2">We keep it simple: what you type to us yourself (name, email, your message) and the standard technical stuff any website sees — IP address, browser type, which pages you visited. That's the whole list.</p>
+        ) : (
+          <p class="mt-2">We collect information you provide directly (such as your name, email address and message content when you contact us), as well as standard technical data collected automatically, including IP address, browser type and pages visited.</p>
+        )}
       </section>
       <section>
         <h2 class="text-xl font-bold text-base-content">How We Use Information</h2>

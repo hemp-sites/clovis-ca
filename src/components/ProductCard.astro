@@ -1,5 +1,5 @@
 ---
-import { imgOf, fmt, priceOf, productName, productSpecs } from '../lib/data.js';
+import { imgOf, fmt, priceOf, productName, productSpecs, shortOf } from '../lib/data.js';
 const { product } = Astro.props;
 const specs = productSpecs(product);
 ---
@@ -30,7 +30,7 @@ const specs = productSpecs(product);
         ))}
       </ul>
     )}
-    <p class="mt-3 text-sm leading-relaxed opacity-80 line-clamp-3">{product.short}</p>
+    <p class="mt-3 text-sm leading-relaxed opacity-80 line-clamp-3">{shortOf(product)}</p>
     <div class="mt-auto pt-4 flex items-center justify-between border-t border-base-content/10">
       {fmt(priceOf(product)) && <p class="font-display text-lg font-bold">{fmt(priceOf(product))}</p>}
       <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-primary group-hover:gap-3 transition-all">

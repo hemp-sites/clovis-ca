@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { site, products, categories, catalogEnabled, citySuffix, imgOf } from '../lib/data.js';
+import { site, products, categories, catalogEnabled, citySuffix, imgOf, SITE_KEY } from '../lib/data.js';
 
 const cats = catalogEnabled ? categories() : [];
 const featured = catalogEnabled ? products.slice(0, 8) : [];
@@ -103,25 +103,76 @@ const marquee = [
     </div>
     <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
       <div class="space-y-5 leading-relaxed opacity-80">
-        <p>
-          {site.brand} started as customers, not sellers. After the 2018 Farm Bill opened the hemp market, we kept
-          ordering bottles whose paperwork didn't match the bottle: a Certificate of Analysis published for one
-          batch, a different batch number — or none — on the product that arrived. The market grew faster than
-          verification did, and "lab tested" on a label stopped meaning anything in particular.
-        </p>
-        <p>
-          So we built a shop around one rule: the batch number printed on your bottle must be the batch number on
-          the published report. Every product we carry is made from US-grown hemp under the 2018 Farm Bill,
-          CO2-extracted in a GMP-certified, FDA-registered facility, and listed only after its documentation passes
-          six fixed checks — from supplier lot records to the full safety panel on the COA.
-        </p>
-        <p>
-          That is why the catalog stays at 8 products: eight cannabinoid oils at 9,000mg, nothing else. Verification, done properly, is slow. We think that's a feature.
-        </p>
-        <blockquote class="border-l-4 border-primary pl-4 py-1">
-          <p class="italic">We would rather list 8 products we can defend than 80 we cannot.</p>
-          <p class="mt-2 text-sm opacity-60">— The {site.brand} standard</p>
-        </blockquote>
+        {SITE_KEY === 'sacramento' ? (
+          <>
+            <p>
+              {site.brand} started with a spreadsheet, not a storefront. We kept benchmarking CBD prices per
+              milligram and finding the same problem: labels claimed 500–1,000mg per bottle while the market
+              average price per mg (Leafreport, 2022) hid the fact that 69% of products sold online carried
+              inaccurate CBD or THC values (JAMA, 2017). A cheap bottle with unverified content is expensive per
+              real milligram — and nothing on a shelf told you which was which.
+            </p>
+            <p>
+              So we built the shop the way an analyst would: every price we publish is computed from the measured
+              content on a batch Certificate of Analysis, not the label claim. US-grown hemp, 2018 Farm Bill,
+              CO2 extraction in a GMP-certified, FDA-registered facility — and a listing only after the batch
+              documentation passes six fixed checks.
+            </p>
+            <p>
+              The catalog stays at 8 products because measured, comparable content is the product. Price per mg
+              only means something when the milligrams are real.
+            </p>
+            <blockquote class="border-l-4 border-primary pl-4 py-1">
+              <p class="italic">Every price here is a per-milligram price, because only measured milligrams count.</p>
+              <p class="mt-2 text-sm opacity-60">— The {site.brand} standard</p>
+            </blockquote>
+          </>
+        ) : SITE_KEY === 'clovis' ? (
+          <>
+            <p>
+              {site.brand} began the way a lot of good habits do: with frustration. We kept ordering CBD bottles
+              where the paperwork told one story and the bottle told another — a Certificate of Analysis for one
+              batch, a different batch number on the parcel. After the 2018 Farm Bill opened the market,
+              "lab tested" turned into words on a label instead of a fact you could check.
+            </p>
+            <p>
+              Our fix is plain: one rule, printed on nothing fancier than the batch number itself. The number on
+              your bottle has to be the number on the published report. US-grown hemp, 2018 Farm Bill, CO2
+              extraction in a GMP-certified, FDA-registered facility, and six fixed checks before anything goes
+              on the shelf.
+            </p>
+            <p>
+              That's why the shelf holds 8 products and that's all: eight oils at 9,000mg. Checking takes time,
+              and we'd rather spend it on your bottle than on expanding the catalog.
+            </p>
+            <blockquote class="border-l-4 border-primary pl-4 py-1">
+              <p class="italic">8 products on the shelf, a report behind every one of them.</p>
+              <p class="mt-2 text-sm opacity-60">— The {site.brand} standard</p>
+            </blockquote>
+          </>
+        ) : (
+          <>
+            <p>
+              {site.brand} started as customers, not sellers. After the 2018 Farm Bill opened the hemp market, we kept
+              ordering bottles whose paperwork didn't match the bottle: a Certificate of Analysis published for one
+              batch, a different batch number — or none — on the product that arrived. The market grew faster than
+              verification did, and "lab tested" on a label stopped meaning anything in particular.
+            </p>
+            <p>
+              So we built a shop around one rule: the batch number printed on your bottle must be the batch number on
+              the published report. Every product we carry is made from US-grown hemp under the 2018 Farm Bill,
+              CO2-extracted in a GMP-certified, FDA-registered facility, and listed only after its documentation passes
+              six fixed checks — from supplier lot records to the full safety panel on the COA.
+            </p>
+            <p>
+              That is why the catalog stays at 8 products: eight cannabinoid oils at 9,000mg, nothing else. Verification, done properly, is slow. We think that's a feature.
+            </p>
+            <blockquote class="border-l-4 border-primary pl-4 py-1">
+              <p class="italic">We would rather list 8 products we can defend than 80 we cannot.</p>
+              <p class="mt-2 text-sm opacity-60">— The {site.brand} standard</p>
+            </blockquote>
+          </>
+        )}
         <a href="/about/" class="btn-hard btn-hard--sm">Read how we verify every batch</a>
       </div>
       <div>
@@ -149,13 +200,30 @@ const marquee = [
     <div class="reveal max-w-3xl">
       <p class="section-tag">01c — Market Data</p>
       <h2 class="text-3xl md:text-5xl mt-3">What the market data says</h2>
-      <p class="mt-5 leading-relaxed opacity-80">
-        We publish the figures we benchmark ourselves against, with their sources, so any number on this site can be
-        checked rather than trusted. Price is the clearest example: the most cited public benchmark puts market-average
-        CBD oil at $0.077–$0.166 per mg (Leafreport, analysis of 3,000+ products, 2022), with the "bargain tier"
-        starting around $0.01 per mg. Our 9,000mg bottles work out to about $0.009–$0.016 per mg — priced at or below
-        the bargain tier, with a batch COA published for every bottle.
-      </p>
+      {SITE_KEY === 'sacramento' ? (
+        <p class="mt-5 leading-relaxed opacity-80">
+          These are the figures our pricing is computed against, published with sources so you can audit any number
+          on this site. The arithmetic that matters most: market-average CBD oil runs $0.077–$0.166 per mg
+          (Leafreport, analysis of 3,000+ products, 2022), the "bargain tier" starts near $0.01 per mg — and our
+          9,000mg bottles compute to about $0.009–$0.016 per mg of documented content. That is the comparison to
+          run on any shop, including this one.
+        </p>
+      ) : SITE_KEY === 'clovis' ? (
+        <p class="mt-5 leading-relaxed opacity-80">
+          We keep a short table of market figures on the homepage because they answer the question everyone
+          actually has: is this normal? The benchmark says market-average CBD oil costs $0.077–$0.166 per mg
+          (Leafreport, 2022), bargain-tier starts around $0.01 — and our 9,000mg bottles work out to about
+          $0.009–$0.016 per mg, with the batch report published for every one. Normal is a checkable word.
+        </p>
+      ) : (
+        <p class="mt-5 leading-relaxed opacity-80">
+          We publish the figures we benchmark ourselves against, with their sources, so any number on this site can be
+          checked rather than trusted. Price is the clearest example: the most cited public benchmark puts market-average
+          CBD oil at $0.077–$0.166 per mg (Leafreport, analysis of 3,000+ products, 2022), with the "bargain tier"
+          starting around $0.01 per mg. Our 9,000mg bottles work out to about $0.009–$0.016 per mg — priced at or below
+          the bargain tier, with a batch COA published for every bottle.
+        </p>
+      )}
     </div>
     <div class="mt-8 overflow-x-auto reveal">
       <table class="w-full text-sm border-collapse">
