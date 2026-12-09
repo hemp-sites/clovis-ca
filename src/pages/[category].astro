@@ -63,12 +63,12 @@ const sections = categorySections(cat.slug);
             {s.p && <p class="mt-4 leading-relaxed opacity-80">{s.p}</p>}
             {s.list && (
               <ul class="mt-4 space-y-2 opacity-80">
-                {s.list.map((item) => <li class="flex gap-2"><span class="text-secondary">▪</span>{item}</li>)}
+                {s.list.map((item) => <li class="flex gap-2"><span class="text-primary">▪</span>{item}</li>)}
               </ul>
             )}
             {s.ol && (
               <ol class="mt-4 space-y-2 opacity-80 list-outside ps-6 [counter-reset:item]">
-                {s.ol.map((item, i) => <li class="flex gap-2"><span class="text-secondary font-semibold shrink-0">{i + 1}.</span>{item}</li>)}
+                {s.ol.map((item, i) => <li class="flex gap-2"><span class="text-primary font-semibold shrink-0">{i + 1}.</span>{item}</li>)}
               </ol>
             )}
             {s.table && (

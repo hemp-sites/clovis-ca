@@ -199,25 +199,25 @@ export const defaultFaq = [
 const PRODUCT_SHORTS = {
   '9000mg-full-spectrum-cbd-oil': V({
     fresno: 'Full-spectrum CBD at 300mg per ml, 15mg per drop, MCT base — listed only after its batch COA matched the label through all six documentation checks. 9,000mg per 30ml bottle.',
-    sacramento: '9,000mg full-spectrum CBD in 30ml: at our price, roughly $0.011 per measured mg — at or below the market bargain tier, computed from batch certificate content rather than the label claim.',
+    sacramento: '9,000mg full-spectrum CBD in a 30ml bottle — the price below is computed from the measured content on the batch certificate, not the label claim.',
     clovis: 'One 30ml bottle, 9,000mg of full-spectrum CBD, 15mg a drop in an MCT base. The batch number on the label matches its published lab report — simple as that.',
     default: '9,000mg Full Spectrum CBD Oil: 300mg of CBD per ml, 15mg per drop, in a pure MCT base. CO2-extracted, third-party tested, COA on request.',
   }),
   '9000mg-broad-spectrum-cbd-oil': V({
     fresno: 'Broad-spectrum CBD with THC reduced to non-detect on the batch COA — the refinement step is documented, not implied. 300mg per ml, 15mg per drop, MCT base, 9,000mg per 30ml.',
-    sacramento: '9,000mg of broad-spectrum CBD, non-detect THC on the batch certificate, at roughly $0.011 per measured mg — the refinement step priced against the market benchmark, not against a slogan.',
+    sacramento: '9,000mg of broad-spectrum CBD, non-detect THC on the batch certificate — the refinement step priced against the market benchmark, not against a slogan.',
     clovis: 'All the plant profile with the THC taken down to zero — the lab report says non-detect, and the report comes with your batch. 9,000mg in a 30ml bottle, 15mg a drop.',
     default: '9,000mg Broad Spectrum CBD Oil: 300mg per ml, 15mg per drop, THC-free in an MCT base. CO2-extracted, third-party tested, COA on request.',
   }),
   '9000mg-cbg-oil': V({
     fresno: 'Full-spectrum CBG at 300mg per ml — the "mother cannabinoid" at a level its own COA documents per batch. CO2-extracted, MCT base, 9,000mg per 30ml bottle.',
-    sacramento: 'CBG is the minor cannabinoid that prices highest per mg to produce — which makes the documented content matter most. 9,000mg full-spectrum CBG, 300mg per ml, at a per-mg price computed from the batch certificate.',
+    sacramento: 'CBG is the minor cannabinoid that prices highest per mg to produce — which makes the documented content matter most. 9,000mg full-spectrum CBG at 300mg per ml.',
     clovis: 'CBG — the cannabinoid the hemp plant builds everything else from — at 9,000mg in a 30ml bottle. 300mg per ml, 15mg a drop, MCT base, lab report on file for your batch.',
     default: '9,000mg Full Spectrum CBG Oil: 300mg per ml, 15mg per drop, in an MCT base. CO2-extracted, third-party lab tested, COA on request.',
   }),
   '9000mg-cbn-oil': V({
     fresno: 'Pure CBN isolate at 300mg per ml with non-detect THC on every batch COA — the assay value and the drug-test caveat both in writing. CO2-extracted, MCT base, 9,000mg per 30ml.',
-    sacramento: '9,000mg of CBN isolate, THC-free on the batch certificate, at roughly $0.011 per measured mg — minor-cannabinoid pricing computed from the document, not the brochure.',
+    sacramento: '9,000mg of CBN isolate, THC-free on the batch certificate — minor-cannabinoid pricing computed from the document, not the brochure.',
     clovis: 'Straight CBN, nothing else in it — the lab report reads non-detect THC, and we mean it: drug-test outcomes can\'t be guaranteed, so read the COA. 9,000mg in a 30ml bottle, 15mg a drop.',
     default: '9,000mg CBN Oil Isolate: 300mg per ml, 15mg per drop, THC-free in an MCT base. CO2-extracted, third-party lab tested, COA on request.',
   }),
@@ -241,13 +241,96 @@ const PRODUCT_SHORTS = {
   }),
   '9000mg-liposomal-cbn-oil': V({
     fresno: 'Pure CBN isolate in a liposomal carrier — 150mg per ml measured on the batch COA, THC non-detect, drug-test caveat stated plainly. 9,000mg per 60ml bottle, 7.5mg per drop.',
-    sacramento: 'The gentlest-concentration bottle in the catalog: 150mg of CBN isolate per ml, non-detect THC on the certificate, liposomal carrier. At roughly $0.011 per measured mg, priced from the document.',
+    sacramento: 'The gentlest-concentration bottle in the catalog: 150mg of CBN isolate per ml, non-detect THC on the certificate, liposomal carrier.',
     clovis: 'CBN isolate in a liposomal wrap — 150mg per ml, 7.5mg a drop, in the big 60ml bottle. Zero THC on the lab report (though no oil can promise a drug-test result).',
     default: 'Our 9,000mg Liposomal CBN Isolate delivers 150mg of cannabinol per ml — 7.5mg per drop. Non-detect THC, third-party tested.',
   }),
 };
 
-export const shortOf = (p) => (p && PRODUCT_SHORTS[p.id]) || (p && p.short) || "";
+// Сакраменто: ціна за мг завжди рахується з реальної ціни товару (аудит: не хардкодити)
+const tierWord = (v) => (v <= 0.01005 ? 'at or below' : 'just above');
+
+export const shortOf = (p) => {
+  if (!p) return "";
+  const custom = PRODUCT_SHORTS[p.id];
+  if (!custom) return p.short || "";
+  if (SITE_KEY === 'sacramento') {
+    const pm = pricePerMgOf(p);
+    if (pm) {
+      return `${custom} At ${fmtPerMg(pm)} per measured mg, priced ${tierWord(pm)} the "bargain tier" (~$0.01/mg) of the Leafreport (2022) benchmark.`;
+    }
+  }
+  return custom;
+};
+
+// Діапазон ціни за мг по всьому каталогу (для index та інших сторінок)
+export const catalogPerMgRange = () => {
+  const vals = products.map(pricePerMgOf).filter(Boolean).sort((a, b) => a - b);
+  return vals.length ? { min: vals[0], max: vals[vals.length - 1] } : null;
+};
+
+
+// Мета-описи товарів (<=160 символів, аудит: description товарів був задовгий)
+const PRODUCT_META = {
+  '9000mg-full-spectrum-cbd-oil': V({
+    fresno: '9,000mg full-spectrum CBD oil, 300mg per ml in MCT base. Batch COA matched to the label through six documentation checks. Free US shipping, 30-day guarantee.',
+    sacramento: '9,000mg full-spectrum CBD, 300mg per ml. Price per mg computed from the batch certificate — benchmarked against the market average (Leafreport, 2022).',
+    clovis: '9,000mg full-spectrum CBD, 300mg per ml, 15mg a drop in MCT oil. Batch number matches its published lab report. Free shipping, 30-day guarantee.',
+    default: '9,000mg full-spectrum CBD oil: 300mg per ml, 15mg per drop, MCT base. CO2-extracted, third-party tested, COA on request.',
+  }),
+  '9000mg-broad-spectrum-cbd-oil': V({
+    fresno: '9,000mg broad-spectrum CBD, 300mg per ml, THC non-detect on every batch COA. CO2-extracted, third-party tested. Free US shipping, 30-day guarantee.',
+    sacramento: '9,000mg broad-spectrum CBD, non-detect THC. Per-mg price computed from measured batch content and benchmarked against the market (Leafreport, 2022).',
+    clovis: '9,000mg broad-spectrum CBD, 300mg per ml, zero THC on the lab report. Free US shipping, 24-hour dispatch, 30-day satisfaction guarantee.',
+    default: '9,000mg broad-spectrum CBD oil: 300mg per ml, 15mg per drop, THC-free. CO2-extracted, third-party tested, COA on request.',
+  }),
+  '9000mg-cbg-oil': V({
+    fresno: '9,000mg full-spectrum CBG oil at 300mg per ml, MCT base. CO2-extracted, batch COA on request. Free US shipping, 24-hour dispatch, 30-day guarantee.',
+    sacramento: '9,000mg full-spectrum CBG at 300mg per ml. Per-mg price computed from the measured batch content, benchmarked against the market (Leafreport, 2022).',
+    clovis: '9,000mg full-spectrum CBG, 300mg per ml in MCT base. The plant\'s starting-block cannabinoid, lab report on file. Free shipping, 30-day guarantee.',
+    default: '9,000mg full-spectrum CBG oil: 300mg per ml, 15mg per drop, MCT base. CO2-extracted, third-party lab tested, COA on request.',
+  }),
+  '9000mg-cbn-oil': V({
+    fresno: '9,000mg CBN isolate, 300mg per ml, THC non-detect on the batch COA. CO2-extracted, third-party tested. Free US shipping, 30-day guarantee.',
+    sacramento: '9,000mg CBN isolate, THC-free on the certificate. Per-mg price computed from measured batch content, benchmarked against the market (Leafreport, 2022).',
+    clovis: '9,000mg CBN isolate, 300mg per ml, non-detect THC on the lab report. Free US shipping, 24-hour dispatch, 30-day satisfaction guarantee.',
+    default: '9,000mg CBN oil isolate: 300mg per ml, 15mg per drop, THC-free in an MCT base. CO2-extracted, third-party lab tested, COA on request.',
+  }),
+  '9000mg-liposomal-cbd-oil': V({
+    fresno: '9,000mg liposomal full-spectrum CBD, 150mg per ml in a phospholipid carrier. 60ml bottle, batch COA on request. Free US shipping, 30-day guarantee.',
+    sacramento: '9,000mg liposomal full-spectrum CBD, 150mg per ml, 60ml. Per-mg price computed from the measured batch content (Leafreport benchmark, 2022).',
+    clovis: '9,000mg liposomal full-spectrum CBD, 150mg per ml in a 60ml bottle. Batch number matches its lab report. Free shipping, 30-day guarantee.',
+    default: '9,000mg liposomal full-spectrum CBD oil: 150mg per ml, 7.5mg per drop. Whole-plant profile, batch COA on request.',
+  }),
+  '9000mg-broad-spectrum-liposomal-cbd-oil': V({
+    fresno: '9,000mg liposomal broad-spectrum CBD, 150mg per ml, THC non-detect on the batch COA. 60ml, third-party tested. Free US shipping, 30-day guarantee.',
+    sacramento: '9,000mg liposomal broad-spectrum CBD, 150mg per ml, non-detect THC. Per-mg price computed from the measured batch content (Leafreport, 2022).',
+    clovis: '9,000mg liposomal broad-spectrum CBD, 150mg per ml, zero THC. 60ml bottle, lab report on file. Free US shipping, 30-day satisfaction guarantee.',
+    default: '9,000mg liposomal broad-spectrum CBD oil: 150mg per ml, 7.5mg per drop. Non-detect THC, batch COA on request.',
+  }),
+  '9000mg-liposomal-cbg-oil': V({
+    fresno: '9,000mg liposomal CBG oil, 150mg per ml in a phospholipid carrier. 60ml bottle, batch COA on request. Free US shipping, 30-day guarantee.',
+    sacramento: '9,000mg liposomal CBG, 150mg per ml, 60ml bottle. Per-mg price computed from the measured batch content, benchmarked to the market (Leafreport, 2022).',
+    clovis: '9,000mg liposomal CBG, 150mg per ml in a 60ml bottle. Lab report on file for your batch. Free shipping, 30-day satisfaction guarantee.',
+    default: '9,000mg liposomal full-spectrum CBG oil: 150mg of cannabigerol per ml, 7.5mg per drop. Third-party batch tested.',
+  }),
+  '9000mg-liposomal-cbn-oil': V({
+    fresno: '9,000mg liposomal CBN isolate, 150mg per ml, THC non-detect on the batch COA. 60ml, third-party tested. Free US shipping, 30-day guarantee.',
+    sacramento: '9,000mg liposomal CBN isolate, 150mg per ml, 60ml. Per-mg price computed from the measured batch content (Leafreport benchmark, 2022).',
+    clovis: '9,000mg liposomal CBN isolate, 150mg per ml, 60ml bottle, non-detect THC. Free US shipping, 24-hour dispatch, 30-day guarantee.',
+    default: '9,000mg liposomal CBN isolate: 150mg of cannabinol per ml, 7.5mg per drop. Non-detect THC, third-party tested.',
+  }),
+};
+
+export const metaOf = (p) => (p && PRODUCT_META[p.id]) || shortOf(p) || "";
+
+// srcset для товарних зображень (варіанти генерує scripts/gen-image-variants.mjs)
+export const srcsetOf = (path) => {
+  if (!path) return null;
+  const m = path.match(/^(.*)\.(webp|jpe?g|png)$/);
+  if (!m) return null;
+  return `${m[1]}-400w.webp 400w, ${m[1]}-800w.webp 800w, ${path} 1200w`;
+};
 
 // SEO-зрозумілі слаги категорій замість сирих назв із бази ("Buy Full Spectrum CBD Oil")
 const CATEGORY_SLUGS = {
@@ -342,7 +425,7 @@ const extractionSteps = () => ({
     'The extract is formulated in an MCT oil base or a liposomal base (organic sunflower lecithin) at a GMP-certified, FDA-registered facility.',
     'Every production batch is sampled and sent to an independent accredited third-party laboratory.',
     'The lab runs HPLC potency analysis plus safety screens: heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents.',
-    'The batch-matched Certificate of Analysis is published on the product page before the batch ships — the batch number on the report matches the number printed on your bottle.',
+    'The batch-matched Certificate of Analysis is on file before the batch ships — email us the product name and batch number and we send you the report; the number on it matches the number printed on your bottle.',
   ],
 });
 
@@ -374,7 +457,7 @@ const servingSteps = (format) => ({
         'Measure one teaspoon (5ml) — the same measured amount every day keeps the intake consistent.',
         'Take it directly or stir it into a liquid; the liposomal system disperses without clumping.',
         'Refrigerate after opening and finish the bottle within the period printed on the label.',
-        'Note the batch number and match it to the COA on the product page before first use.',
+        'Note the batch number and email us to receive the matching COA before first use.',
       ]
     : [
         'Shake the bottle, then squeeze the dropper bulb and draw oil to the 0.5ml or 1ml mark.',
@@ -523,7 +606,7 @@ const catPerMgRange = (cat) => {
   if (!vals.length) return null;
   return { min: vals[0], max: vals[vals.length - 1] };
 };
-const fmtPerMg = (v) => '$' + v.toFixed(v < 0.01 ? 4 : 3).replace(/0+$/, '').replace(/\.$/, '');
+const fmtPerMg = (v) => '$' + v.toFixed(v < 0.02 ? 4 : 3).replace(/0+$/, '').replace(/\.$/, '');
 const marketBlock = (cat, who, surveyLine) => {
   const r = catPerMgRange(cat);
   const range = r ? `${fmtPerMg(r.min)}–${fmtPerMg(r.max)}` : null;
@@ -598,6 +681,7 @@ const faqBlock = (subject) => {
 const CATEGORY_SECTIONS = {
   'full-spectrum-cbd-oil': () => {
     const cat = catBySlug('full-spectrum-cbd-oil');
+    const r = catPerMgRange(cat);
     return [
       {
         h2: `Full Spectrum CBD Oil ${kwWhere()}`,
@@ -648,7 +732,7 @@ const CATEGORY_SECTIONS = {
         h2: `Ordering Full Spectrum CBD Oil ${kwWhere()}`,
         p: V({
           fresno: `Ordering runs through the same verifiable sequence as everything else here: pick the bottle, request or review its batch COA, check out — dispatch within 24 hours, tracked transit in 3–5 business days. ${kwShip()}${kwNearby()} The 30-day satisfaction guarantee covers every order.`,
-          sacramento: `Check the per-mg math, then order: at $0.009–$0.016 per mg against a market average of $0.077–$0.166 (Leafreport, 2022), the catalog prices are the pitch. ${kwShip()}${kwNearby()} Dispatch is within 24 hours, with a 30-day satisfaction guarantee on top.`,
+          sacramento: `Check the per-mg math, then order: catalog prices work out to ${r ? fmtPerMg(r.min) + '–' + fmtPerMg(r.max) : 'under $0.02'} per mg against a market average of $0.077–$0.166 (Leafreport, 2022), so the prices are the pitch. ${kwShip()}${kwNearby()} Dispatch is within 24 hours, with a 30-day satisfaction guarantee on top.`,
           clovis: `Order today and the parcel is dispatched within 24 hours, delivery in 3–5 business days with tracking — same terms from the smallest address to the biggest one in the service area. ${kwShip()}${kwNearby()} If the bottle is not right for you, the 30-day guarantee handles it.`,
           default: `Ordering takes two minutes: pick a strength, check the COA, and check out. ${kwShip()}${kwNearby()} Every order is covered by a 30-day satisfaction guarantee.`,
         }),
@@ -782,7 +866,7 @@ const CATEGORY_SECTIONS = {
       },
       {
         h2: `Ordering CBG Oil ${kwWhere()}`,
-        p: `${kwShip()}${kwNearby()} MCT-based and liposomal CBG formats ship free with a 30-day satisfaction guarantee, and the batch COA is downloadable before checkout.`,
+        p: `${kwShip()}${kwNearby()} MCT-based and liposomal CBG formats ship free with a 30-day satisfaction guarantee, and the batch COA is available on request — email us before checkout and we send it.`,
       },
       marketBlock(cat, 'cbg', V({
           fresno: 'Production cost ranking — CBD, then CBN, then CBG (Canna Health, 2026) — explains why this category’s documentation matters most: scarce, early-cut cultivars mean more handling steps, and biomass benchmarks track CBG at $0.37 per percentage-point of CBD per pound (Hemp Benchmarks, 2024). Measured values per batch are the only way to confirm the premium bought the cannabinoid.',
@@ -888,7 +972,7 @@ const cityFactParagraph = (name) => {
     fresno: `${name} sits in ${f.county} — ${f.note}. Our dispatch point in ${'the Central Valley'} puts most ${name} addresses within a 3–5 business-day transit window, and every bottle on the truck carries the same batch-matched documentation we publish here.`,
     sacramento: `${name} — ${f.note}. For an order placed here, the relevant local numbers are the delivery terms (24-hour dispatch, 3–5 business days) and the price per mg on the batch certificate; the population growth of ${f.county} towns like this one is part of why e-commerce now carries 30.7% of CBD sales (Grand View Research, 2025).`,
     clovis: `${name} is ${f.note} — the kind of town where neighbors compare notes before they buy. Our answer to that habit is documentation: every order to ${name} arrives with a batch number you can check against the published report before the seal is broken.`,
-    default: `${name} is part of our delivery area in ${f.county} — ${f.note}. Orders are dispatched within 24 hours and arrive in 3–5 business days with batch documentation published before purchase.`,
+    default: `${name} is part of our delivery area in ${f.county} — ${f.note}. Orders are dispatched within 24 hours and arrive in 3–5 business days with the batch COA available on request before purchase.`,
   });
 };
 

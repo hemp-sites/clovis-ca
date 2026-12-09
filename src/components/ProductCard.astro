@@ -1,5 +1,5 @@
 ---
-import { imgOf, fmt, priceOf, productName, productSpecs, shortOf } from '../lib/data.js';
+import { imgOf, fmt, priceOf, productName, productSpecs, shortOf, srcsetOf } from '../lib/data.js';
 const { product } = Astro.props;
 const specs = productSpecs(product);
 ---
@@ -12,6 +12,9 @@ const specs = productSpecs(product);
     {imgOf(product) && (
       <img
         src={imgOf(product)}
+        srcset={srcsetOf(imgOf(product))}
+        sizes="(max-width: 640px) 50vw, 300px"
+
         alt={productName(product)}
         class="max-h-full w-auto object-contain transition-transform duration-500 group-hover:scale-110"
         loading="lazy"
@@ -21,7 +24,7 @@ const specs = productSpecs(product);
     )}
   </div>
   <div class="p-5 flex flex-col">
-    <p class="text-[0.75rem] font-bold uppercase tracking-[0.18em] text-primary/70">{product.category?.replace(/^Buy /, '')}</p>
+    <p class="text-[0.75rem] font-bold uppercase tracking-[0.18em] text-primary">{product.category?.replace(/^Buy /, '')}</p>
     <h3 class="font-display text-base font-semibold leading-snug line-clamp-2 mt-1.5 min-h-12">{productName(product)}</h3>
     {specs.length > 0 && (
       <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Specifications">

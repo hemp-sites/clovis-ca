@@ -116,7 +116,7 @@ main {
   box-shadow: 4px 4px 0 0 var(--color-primary);
 }
 .btn-hard--gold:hover { box-shadow: 8px 8px 0 0 var(--color-primary); }
-.btn-hard--sm { padding: 0.45rem 0.9rem; font-size: 0.68rem; }
+.btn-hard--sm { padding: 0.45rem 0.9rem; font-size: 0.75rem; }
 .btn-hard--lg { padding: 1rem 2.2rem; font-size: 0.85rem; }
 
 /* Квадратні фільтри-чіпси (каталог, локації) */
@@ -124,7 +124,7 @@ main {
   display: inline-flex;
   align-items: center;
   padding: 0.45rem 0.9rem;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -147,7 +147,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -245,3 +245,14 @@ details.cool-faq[open] .faq-chevron { transform: rotate(180deg); }
   .marquee-track { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ============================================================
+   Accessibility fixes (повторний аудит)
+   ============================================================ */
+/* Контраст >= 4.5:1 на світлому (крем) і темному (футер) тлі */
+.opacity-40, .opacity-50, .opacity-60, .opacity-70 { opacity: 0.78; }
+
+/* Тап-зони >= 24px: ланцюжок навігації, питання FAQ */
+.breadcrumbs a { display: inline-block; padding: 3px 2px; }
+.breadcrumbs ul { flex-wrap: wrap; }
+details.cool-faq summary { padding-block: 3px; min-height: 24px; }

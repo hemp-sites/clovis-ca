@@ -43,7 +43,7 @@ const topLocations = (isCitySite ? nearbyCities : locations).slice(0, 6);
         {topLocations.map((l) => (
           <li><a class="inline-block py-1 hover:underline" href={`/locations/${l.slug}/`}>{l.name}</a></li>
         ))}
-        <li><a class="text-secondary underline" href="/locations/">All locations →</a></li>
+        <li><a class="text-secondary underline inline-block py-1" href="/locations/">All locations →</a></li>
       </ul>
     </nav>
   </div>
