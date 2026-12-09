@@ -357,6 +357,32 @@ const legalitySteps = () => ({
 // Спільні факти для "law"-секції
 const lawParagraph = () => `Hemp-derived products are federally legal under the 2018 Farm Bill (Section 12619), which removed cannabis with no more than 0.3% delta-9 THC by dry weight from the Controlled Substances Act definition of marijuana. ${stateName()} follows the federal framework for hemp-derived cannabinoids, and our COAs confirm every batch stays inside that limit. If you are subject to workplace drug screening, remember that full spectrum products contain trace THC while our broad spectrum and isolate products show non-detect THC on the lab report.`;
 
+
+// --- Ринкові факти з атрибуцією (content-brief.md) ------------------------
+// Ціна за mg рахується з реальних цін каталогу; бенчмарк — Leafreport (2022).
+const pricePerMgOf = (p) => {
+  const mg = `${p.name} ${p.id}`.match(/(\d[\d,]{3,})\s*mg/i);
+  const price = priceOf(p);
+  if (!mg || !price) return null;
+  const n = parseInt(mg[1].replace(/,/g, ''), 10);
+  return price / n;
+};
+const catPerMgRange = (cat) => {
+  if (!cat) return null;
+  const vals = cat.products.map(pricePerMgOf).filter(Boolean).sort((a, b) => a - b);
+  if (!vals.length) return null;
+  return { min: vals[0], max: vals[vals.length - 1] };
+};
+const fmtPerMg = (v) => '$' + v.toFixed(v < 0.01 ? 4 : 3).replace(/0+$/, '').replace(/\.$/, '');
+const marketBlock = (cat, who, surveyLine) => {
+  const r = catPerMgRange(cat);
+  const range = r ? `${fmtPerMg(r.min)}–${fmtPerMg(r.max)}` : null;
+  return {
+    h2: 'What the Market Data Says',
+    p: `${surveyLine} On price: the most cited public benchmark puts market-average CBD oil at $0.077–$0.166 per mg (Leafreport, analysis of 3,000+ products, 2022), with even the "bargain tier" starting at $0.01 per mg. Our catalog prices work out to ${range} per mg — inside or below the bargain tier, at a claimed 9,000mg per bottle rather than a typical 500–1,000mg. Oils and tinctures remain the largest product format, 34–42% of global CBD revenue (Straits Research, 2025; Emergen Research, 2024). We publish these figures so you can sanity-check any shop — including ours — against the market instead of taking a claim on faith.`,
+  };
+};
+
 const faqBlock = (subject) => {
   const where = citySuffix ? `in ${citySuffix}` : '';
   return [
@@ -408,6 +434,11 @@ const CATEGORY_SECTIONS = {
         h2: `Ordering Full Spectrum CBD Oil ${kwWhere()}`,
         p: `Ordering takes two minutes: pick a strength, check the COA, and check out. ${kwShip()}${kwNearby()} Every order is covered by a 30-day satisfaction guarantee.`,
       },
+      marketBlock(cat, 'full-spectrum', 'Among US adults who use CBD products, 40% cited pain and 11% cited sleep as their main reason — the two largest user groups in the Gallup (2019) survey, and the survey method matters: 2,543 adults interviewed by phone, ±2-point margin.'),
+      {
+        h2: 'Which Full Spectrum Bottle Fits Your Routine',
+        p: 'If you measure cost per milligram first, the MCT format at 300mg per ml is the arithmetic choice — the lowest price per mg in the catalog. If you prefer a lighter-tasting format or want to stir the oil into a drink, the liposomal bottle at 150mg per ml is the practical pick, and two drops there equal one drop of the MCT version. If you are subject to THC screening of any kind, this category is the wrong one by definition — trace THC is what full spectrum means — and the broad spectrum page is your starting point.',
+      },
       ...faqBlock('full spectrum CBD oil'),
     ];
   },
@@ -443,6 +474,11 @@ const CATEGORY_SECTIONS = {
         h2: `Ordering Broad Spectrum CBD Oil ${kwWhere()}`,
         p: `${kwShip()}${kwNearby()} Free shipping, a 30-day satisfaction guarantee, and downloadable batch COAs before you order.`,
       },
+      marketBlock(cat, 'broad-spectrum', 'The $2.8 billion US hemp-CBD market forecast for 2025 (Brightfield Group, 2025) is dominated by non-pharmaceutical products like these, and mislabeling is the industry’s documented weak spot: 69% of CBD products sold online carried inaccurate CBD or THC values (Bonn-Miller et al., JAMA, 2017) — which is exactly why every batch here ships with its own measured COA rather than a label claim.'),
+      {
+        h2: 'Who Broad Spectrum Fits',
+        p: 'If your employer, athletic body or licensing authority runs THC panels, broad spectrum with ND on the COA is the category built for that constraint — and the honest note is that ND describes the bottle, not your personal test result, which no seller can promise. If you simply want the whole-plant profile and have no screening concern, full spectrum costs less per mg. If you want a single purified cannabinoid with nothing else on the panel, that is isolate, and our CBN isolate page covers that format.',
+      },
       ...faqBlock('broad spectrum CBD oil'),
     ];
   },
@@ -473,6 +509,11 @@ const CATEGORY_SECTIONS = {
       {
         h2: `Ordering CBG Oil ${kwWhere()}`,
         p: `${kwShip()}${kwNearby()} MCT-based and liposomal CBG formats ship free with a 30-day satisfaction guarantee, and the batch COA is downloadable before checkout.`,
+      },
+      marketBlock(cat, 'cbg', 'CBG sits at the top of the production-cost ranking — CBD, then CBN, then CBG (Canna Health, 2026) — because CBG-rich harvests require early-cut or specially bred cultivars, and biomass benchmarks track CBG at $0.37 per percentage-point of CBD per pound (Hemp Benchmarks, 2024), one of the most stable price lines in the sector.'),
+      {
+        h2: 'Who CBG Oil Fits',
+        p: 'Choose CBG if your routine already includes CBD and you want a second, differently-built cannabinoid in the same 9,000mg format — the COA shows both values per batch, so you know exactly what ratio you are getting. Choose the MCT format for the lower price per mg, the liposomal one for mixing into drinks. If budget is the deciding factor, CBD remains the cheaper molecule per mg — that is the honest compromise of this category, and it comes from biology, not from our pricing.',
       },
       ...faqBlock('CBG oil'),
     ];
@@ -505,6 +546,11 @@ const CATEGORY_SECTIONS = {
         h2: `Ordering CBN Oil ${kwWhere()}`,
         p: `${kwShip()}${kwNearby()} CBN isolate ships free with a 30-day satisfaction guarantee.`,
       },
+      marketBlock(cat, 'cbn', 'CBN is a market of one chemistry fact: it exists only as THC oxidizes, so fresh hemp carries almost none (Harvard Health, 2021), controlled conversion is the standard production route, and CBN-based oils carry a shorter 6–12 month shelf life than CBD oils for the same oxidized reason (CBD American Shaman, 2026) — check the manufacturing date on the label, which ours prints per batch.'),
+      {
+        h2: 'Who CBN Oil Fits',
+        p: 'CBN isolate fits if you want a single-cannabinoid bottle with non-detect THC on every panel and you read COAs before buying — this is the most checkable product type we carry. It does not fit if you want the entourage-style whole-plant profile; that is full spectrum, and the trade is trace THC versus a fuller panel. Evening routines are the most common placement our customers report for this bottle, and the 30mg-per-drop arithmetic makes small servings practical: one drop equals 15mg, so a 30ml bottle stretches to 600 servings.',
+      },
       ...faqBlock('CBN oil'),
     ];
   },
@@ -526,6 +572,10 @@ export function locationSections(loc) {
         : `${name} is part of our nationwide delivery area. ${site.brand} ships its full catalog of third-party lab-tested hemp products to every US state — full spectrum and broad spectrum CBD oils, CBG and CBN — with free shipping, 24-hour dispatch and a 30-day satisfaction guarantee on every order.`,
     },
     deliveryTable(),
+    {
+      h2: `The CBD market numbers behind an online order in ${name}`,
+      p: `Two market facts explain why the order arrives the way it does. First, e-commerce is now the largest single distribution channel for CBD — 30.7% of global sales in 2025 (Grand View Research, 2025) — which is why batch documentation ships before the parcel: an online buyer reads the COA on screen, not on a shelf tag. Second, usage keeps widening: 14% of US adults used CBD in 2019 (Gallup), 21.1% in 2023 (Frontiers in Public Health, citing nationally representative surveys), and the heaviest quarter of users generates about 75% of spending (Brightfield Group, 2019) — a concentration that favors shops publishing per-batch data over shelves relying on brand trust.`,
+    },
     {
       h2: `How CBD oil delivery ${where} works`,
       p: `Ordering from ${name} works the same as anywhere else in our delivery area. You choose the product on this site, check its batch Certificate of Analysis, and complete checkout — payment is processed securely and the order is packed and dispatched within 24 hours. Delivery takes 3-5 business days with tracking from the moment the parcel leaves our facility. Parcels are packed with the same constants as the catalog itself: sealed bottles, batch numbers printed on every label, and the batch documentation available online before the parcel even ships. If the product is not right for you, the 30-day return window covers it: contact support, ship the bottle back, and the refund is processed. No membership, no minimum order, no subscription trap.`,
@@ -550,7 +600,7 @@ export function locationSections(loc) {
       h2: `Three steps to order from ${name}`,
       p: 'Ordering works the same from every address in the delivery area, and the whole sequence is checkable:',
       ol: [
-        'Pick the product that matches your routine — the catalog is small on purpose: 24 products, every one of them lab-tested.',
+        'Pick the product that matches your routine — the catalog is small on purpose: 8 products, every one of them lab-tested.',
         'Open the product page and read its batch Certificate of Analysis: potency panel, THC value, safety screens.',
         'Check out — the order is dispatched within 24 hours' + (isCitySite ? ' from our ' + (citySuffix || 'local') + ' service area' : '') + ' and arrives in 3-5 business days with tracking. The 30-day return window covers the delivery.',
       ],
