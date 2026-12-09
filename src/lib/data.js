@@ -45,14 +45,8 @@ export function productName(p) {
     size = sizeMatch[1].trim();
     base = base.slice(0, sizeMatch.index).trim();
   }
-  const variant = strHash(`${process.env.SITE_ID || 'us'}:${p.id}`) % 4;
   if (!size) return base;
-  switch (variant) {
-    case 0: return `${base} — ${size}`;
-    case 1: return `${base} (${size})`;
-    case 2: return `${base} | ${size}`;
-    default: return `${site.brand} ${base}, ${size}`;
-  }
+  return `${base} — ${size}`;
 }
 
 // Технічний FAQ на рівні шаблону — однаковий для всіх сайтів.
@@ -115,11 +109,11 @@ const CATEGORY_SLUGS = {
 const CATEGORY_META = {
   'full-spectrum-cbd-oil': {
     title: 'Full Spectrum CBD Oil',
-    blurb: 'Whole-plant hemp extract with the full range of cannabinoids, terpenes and flavonoids — everything the plant has to offer, with less than 0.3% THC.',
+    blurb: 'Whole-plant hemp extract with the full range of cannabinoids and terpenes — less than 0.3% THC, as the 2018 Farm Bill defines hemp.',
   },
   'broad-spectrum-cbd-oil': {
     title: 'Broad Spectrum CBD Oil',
-    blurb: 'The breadth of the full hemp plant profile with THC removed — ideal if you want to avoid THC entirely while keeping the supporting cannabinoids.',
+    blurb: 'The full hemp plant profile with THC removed — every supporting cannabinoid, non-detect THC on the batch COA.',
   },
   'cbg-oil': {
     title: 'CBG Oil',
@@ -127,7 +121,7 @@ const CATEGORY_META = {
   },
   'cbn-oil': {
     title: 'CBN Oil',
-    blurb: 'Cannabinol in a purified isolate format — 9,000mg per 30ml bottle, non-detect THC on the batch COA, CO2-extracted and third-party tested.',
+    blurb: 'Cannabinol isolate — 9,000mg per 30ml bottle, non-detect THC on the batch COA, CO2-extracted and third-party tested.',
   },
 };
 
@@ -298,17 +292,17 @@ const oilCostTable = (cat) => ({
 
 const servingsMath = () => ({
   h2: 'Servings per Bottle, Computed',
-  p: 'Bottle content is fixed at 9,000mg in 30ml, so the serving table is pure arithmetic — the same three numbers hold for every bottle in the line:',
+  p: 'The two formats differ in bottle volume: MCT bottles hold 9,000mg in 30ml, liposomal bottles hold 9,000mg in 60ml at half the concentration. The same serving volume therefore gives twice as many servings from a liposomal bottle:',
   table: {
-    head: ['Serving (dropper)', 'Servings per 30ml bottle', 'Cannabinoids per serving, MCT format', 'Cannabinoids per serving, liposomal format'],
+    head: ['Serving (dropper)', 'MCT 30ml bottle (mg per serving / servings)', 'Liposomal 60ml bottle (mg per serving / servings)'],
     rows: [
-      ['0.25ml', '120', '75mg', '37.5mg'],
-      ['0.5ml', '60', '150mg', '75mg'],
-      ['1.0ml (full dropper)', '30', '300mg', '150mg'],
+      ['0.25ml', '75mg / 120 servings', '37.5mg / 240 servings'],
+      ['0.5ml', '150mg / 60 servings', '75mg / 120 servings'],
+      ['1.0ml (full dropper)', '300mg / 30 servings', '150mg / 60 servings'],
     ],
   },
   quote: {
-    text: 'A single 30ml bottle holds about 600 drops at the standard 20 drops per milliliter — roughly 15mg of cannabinoids per drop in the MCT format and 7.5mg per drop in the liposomal one.',
+    text: 'A 30ml MCT bottle holds about 600 drops at the standard 20 drops per milliliter — roughly 15mg of cannabinoids per drop; a 60ml liposomal bottle holds about 1,200 drops at 7.5mg per drop.',
     cite: 'Dropper arithmetic',
   },
 });
@@ -392,7 +386,7 @@ const faqBlock = (subject) => {
     },
     {
       h2: 'Is there a lab report for every batch?',
-      p: 'Yes. An accredited third-party laboratory runs HPLC potency testing plus safety screens — heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents — on every production batch. The report is published as a Certificate of Analysis, and the batch number on the COA matches the number printed on your bottle, so the values you read apply to the exact product you receive.',
+      p: 'Yes. An accredited third-party laboratory runs HPLC potency testing plus safety screens — heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents — on every production batch. The report is issued as a Certificate of Analysis, and the batch number on the COA matches the number printed on your bottle, so the values you read apply to the exact product you receive. Ask support for the COA of your batch before ordering and it will be sent to you.',
     },
     {
       h2: `What is the return policy ${where}?`,
@@ -424,7 +418,7 @@ const CATEGORY_SECTIONS = {
       },
       {
         h2: 'Extraction and Third-Party Testing',
-        p: 'Supercritical CO2 extraction uses pressurized carbon dioxide to pull cannabinoids and terpenes from hemp biomass — when pressure releases, the CO2 evaporates completely, leaving no residual solvent to worry about. After extraction, an independent accredited laboratory runs HPLC potency analysis plus safety screens for heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents. You can download the COA for every batch before you order, and the batch number on the report matches the number printed on your bottle.',
+        p: 'Supercritical CO2 extraction uses pressurized carbon dioxide to pull cannabinoids and terpenes from hemp biomass — when pressure releases, the CO2 evaporates completely, leaving no residual solvent to worry about. After extraction, an independent accredited laboratory runs HPLC potency analysis plus safety screens for heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents. You can request the COA for any batch from support before you order — quote the batch number and the report is sent to you; the batch number on the report matches the number printed on your bottle.',
       },
       {
         h2: `THC, the 2018 Farm Bill and ${stateName()} Law`,
@@ -434,7 +428,7 @@ const CATEGORY_SECTIONS = {
         h2: `Ordering Full Spectrum CBD Oil ${kwWhere()}`,
         p: `Ordering takes two minutes: pick a strength, check the COA, and check out. ${kwShip()}${kwNearby()} Every order is covered by a 30-day satisfaction guarantee.`,
       },
-      marketBlock(cat, 'full-spectrum', 'Among US adults who use CBD products, 40% cited pain and 11% cited sleep as their main reason — the two largest user groups in the Gallup (2019) survey, and the survey method matters: 2,543 adults interviewed by phone, ±2-point margin.'),
+      marketBlock(cat, 'full-spectrum', 'Among US adults who use CBD products, 40% cited pain, 20% anxiety and 11% sleep as their main reason — the Gallup (2019) survey of 2,543 adults conducted by phone, ±2-point margin.'),
       {
         h2: 'Which Full Spectrum Bottle Fits Your Routine',
         p: 'If you measure cost per milligram first, the MCT format at 300mg per ml is the arithmetic choice — the lowest price per mg in the catalog. If you prefer a lighter-tasting format or want to stir the oil into a drink, the liposomal bottle at 150mg per ml is the practical pick, and two drops there equal one drop of the MCT version. If you are subject to THC screening of any kind, this category is the wrong one by definition — trace THC is what full spectrum means — and the broad spectrum page is your starting point.',
@@ -472,7 +466,7 @@ const CATEGORY_SECTIONS = {
       },
       {
         h2: `Ordering Broad Spectrum CBD Oil ${kwWhere()}`,
-        p: `${kwShip()}${kwNearby()} Free shipping, a 30-day satisfaction guarantee, and downloadable batch COAs before you order.`,
+        p: `${kwShip()}${kwNearby()} Free shipping, a 30-day satisfaction guarantee, and a batch COA on request for every bottle.`,
       },
       marketBlock(cat, 'broad-spectrum', 'The $2.8 billion US hemp-CBD market forecast for 2025 (Brightfield Group, 2025) is dominated by non-pharmaceutical products like these, and mislabeling is the industry’s documented weak spot: 69% of CBD products sold online carried inaccurate CBD or THC values (Bonn-Miller et al., JAMA, 2017) — which is exactly why every batch here ships with its own measured COA rather than a label claim.'),
       {
@@ -546,10 +540,10 @@ const CATEGORY_SECTIONS = {
         h2: `Ordering CBN Oil ${kwWhere()}`,
         p: `${kwShip()}${kwNearby()} CBN isolate ships free with a 30-day satisfaction guarantee.`,
       },
-      marketBlock(cat, 'cbn', 'CBN is a market of one chemistry fact: it exists only as THC oxidizes, so fresh hemp carries almost none (Harvard Health, 2021), controlled conversion is the standard production route, and CBN-based oils carry a shorter 6–12 month shelf life than CBD oils for the same oxidized reason (CBD American Shaman, 2026) — check the manufacturing date on the label, which ours prints per batch.'),
+      marketBlock(cat, 'cbn', 'CBN is a market of one chemistry fact: it exists only as THC oxidizes, so fresh hemp carries almost none (Harvard Health, 2021), controlled conversion is the standard production route, and CBN-based oils carry a shorter shelf life than CBD oils for the same oxidized reason — check the manufacturing date on the label, which ours prints per batch.'),
       {
         h2: 'Who CBN Oil Fits',
-        p: 'CBN isolate fits if you want a single-cannabinoid bottle with non-detect THC on every panel and you read COAs before buying — this is the most checkable product type we carry. It does not fit if you want the entourage-style whole-plant profile; that is full spectrum, and the trade is trace THC versus a fuller panel. Evening routines are the most common placement our customers report for this bottle, and the 30mg-per-drop arithmetic makes small servings practical: one drop equals 15mg, so a 30ml bottle stretches to 600 servings.',
+        p: 'CBN isolate fits if you want a single-cannabinoid bottle with non-detect THC on every panel and you read COAs before buying — this is the most checkable product type we carry. It does not fit if you want the entourage-style whole-plant profile; that is full spectrum, and the trade is trace THC versus a fuller panel. Evening routines are the most common placement our customers report for this bottle, and the 300mg-per-ml arithmetic makes small servings practical: one drop equals 15mg, so a 30ml bottle stretches to 600 drops.',
       },
       ...faqBlock('CBN oil'),
     ];
@@ -583,7 +577,7 @@ export function locationSections(loc) {
     ...catBlocks,
     {
       h2: `Certificates of Analysis for ${name} orders`,
-      p: 'Every product that ships into our delivery area carries a batch-matched Certificate of Analysis from an accredited third-party laboratory. The HPLC potency panel lists measured CBD, CBG, CBN and THC values in mg per ml; the safety panel covers heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents. Reports are downloadable before you order — you never have to take the label on faith.',
+      p: 'Every product that ships into our delivery area carries a batch-matched Certificate of Analysis from an accredited third-party laboratory. The HPLC potency panel lists measured CBD, CBG, CBN and THC values in mg per ml; the safety panel covers heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents. Reports are available on request from support before you order — you never have to take the label on faith.',
       quote: {
         text: 'The batch number printed on the bottle that arrives in your parcel is the same number on the published report. That match is what turns a lab document into a fact about your specific purchase.',
         cite: 'Catalog quality standard',

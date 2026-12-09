@@ -17,13 +17,13 @@ const area = isCitySite ? citySuffix : 'the United States';
 const sections = locationSections(loc);
 const h1 = isCitySite ? `CBD Oil Delivery to ${loc.name}` : `Buy CBD Oil in ${loc.name}`;
 const intro = isCitySite
-  ? `${site.brand} ships its full catalog of third-party lab-tested hemp products to ${loc.name} — full spectrum and broad spectrum CBD oils, CBG, CBN and organic liposomal supplements. Free delivery from our ${area} service area, orders dispatched within 24 hours and backed by a 30-day satisfaction guarantee.`
-  : `${loc.name} customers get ${site.brand}'s full catalog of third-party lab-tested hemp products — full spectrum and broad spectrum CBD oils, CBG, CBN and organic liposomal supplements — with free shipping anywhere in the USA. Every order ships within 24 hours and is backed by a 30-day satisfaction guarantee.`;
+  ? `${site.brand} ships its full catalog of third-party lab-tested hemp products to ${loc.name} — full spectrum and broad spectrum CBD oils, CBG and CBN oils. Free delivery from our ${area} service area, orders dispatched within 24 hours and backed by a 30-day satisfaction guarantee.`
+  : `${loc.name} customers get ${site.brand}'s full catalog of third-party lab-tested hemp products — full spectrum and broad spectrum CBD oils, CBG and CBN oils — with free shipping anywhere in the USA. Every order ships within 24 hours and is backed by a 30-day satisfaction guarantee.`;
 ---
 
 <BaseLayout
   title={`${h1} — ${site.brand}`}
-  description={`Lab-tested CBD oil, CBG, CBN and organic supplements delivered to ${loc.name}. Free shipping, 24-hour dispatch, 30-day guarantee.`}
+  description={`Lab-tested CBD, CBG and CBN oils delivered to ${loc.name}. Free shipping, 24-hour dispatch, 30-day guarantee.`}
 >
   <section class="bg-gradient-to-b from-primary/10 to-base-100">
     <div class="max-w-6xl mx-auto px-4 py-16">

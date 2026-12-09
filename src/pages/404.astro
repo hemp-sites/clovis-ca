@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../lib/data.js';
+---
+
+<BaseLayout title={`Page Not Found — ${site.brand}`} description={`The page you requested does not exist. Browse the ${site.brand} catalog of lab-tested CBD, CBG and CBN oils.`}>
+  <section class="shell py-24 text-center">
+    <p class="section-tag">Error 404</p>
+    <h1 class="text-4xl md:text-5xl font-bold tracking-tight mt-3">This page does not exist</h1>
+    <p class="mt-6 max-w-2xl mx-auto leading-relaxed opacity-80">
+      The address you followed does not match any page on this site. It may have been moved, renamed, or mistyped.
+      Everything we sell is reachable from the catalog — every product with its batch Certificate of Analysis.
+    </p>
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <a href="/" class="btn-hard">Back to homepage</a>
+      <a href="/products/" class="btn-hard btn-hard--ghost">Browse all products</a>
+    </div>
+    <div class="mt-14 max-w-2xl mx-auto text-left">
+      <h2 class="font-display text-xl font-semibold">Popular pages</h2>
+      <ul class="mt-4 space-y-2 opacity-80">
+        <li><a class="underline" href="/full-spectrum-cbd-oil/">Full Spectrum CBD Oil</a></li>
+        <li><a class="underline" href="/broad-spectrum-cbd-oil/">Broad Spectrum CBD Oil</a></li>
+        <li><a class="underline" href="/cbg-oil/">CBG Oil</a></li>
+        <li><a class="underline" href="/cbn-oil/">CBN Oil</a></li>
+        <li><a class="underline" href="/faq/">Frequently Asked Questions</a></li>
+        <li><a class="underline" href="/shipping-returns/">Shipping &amp; Returns</a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

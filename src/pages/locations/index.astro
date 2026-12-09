@@ -9,15 +9,15 @@ const cities = list.filter((l) => l.type !== 'state');
 const area = isCitySite ? citySuffix : 'the United States';
 ---
 
-<BaseLayout title={`Delivery Locations — ${site.brand}`} description={`We ship ${site.brand} lab-tested CBD oils and supplements to ${area}. Find your location.`}>
+<BaseLayout title={`Delivery Locations — ${site.brand}`} description={`We ship ${site.brand} lab-tested CBD, CBG and CBN oils to ${area}. Find your location.`}>
   <section class="max-w-6xl mx-auto px-4 py-14">
     <h1 class="text-4xl font-bold tracking-tight">
       {isCitySite ? `Delivery Areas around ${citySuffix}` : 'Where We Deliver'}
     </h1>
     <p class="mt-3 opacity-70">
       {isCitySite
-        ? `${site.brand} is based on serving ${citySuffix} — and we ship free to every city and town around it. Order before 2pm and your lab-tested products are dispatched the same day.`
-        : 'Free shipping on every US order, dispatched within 24 hours. Browse our lab-tested CBD oils, CBG, CBN and liquid supplements by state or city.'}
+        ? `${site.brand} is based on serving ${citySuffix} — and we ship free to every city and town around it. Orders are dispatched within 24 hours on business days (Pacific Time).`
+        : 'Free shipping on every US order, dispatched within 24 hours. Browse our lab-tested CBD, CBG and CBN oils by state or city.'}
     </p>
 
     {states.length > 0 && (

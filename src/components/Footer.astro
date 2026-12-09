@@ -9,9 +9,9 @@ const topLocations = (isCitySite ? nearbyCities : locations).slice(0, 6);
   <div class="shell py-14 grid grid-cols-2 md:grid-cols-5 gap-10">
     <div class="col-span-2 md:col-span-2">
       <p class="font-display text-xl font-bold flex items-center gap-2">🌿 {brand}</p>
-      <p class="mt-3 text-sm opacity-60 max-w-sm">{site.hero?.subtitle}</p>
+      <p class="mt-3 text-sm opacity-80 max-w-sm">{site.hero?.subtitle}</p>
       {site.city && (
-        <p class="mt-2 text-sm opacity-60">Serving {site.city}{site.state_abbr ? `, ${site.state_abbr}` : ''} and nearby areas · <a class="underline hover:opacity-100" href="/locations/">all delivery locations</a></p>
+        <p class="mt-2 text-sm opacity-80">Serving {site.city}{site.state_abbr ? `, ${site.state_abbr}` : ''} and nearby areas · <a class="underline hover:opacity-100" href="/locations/">all delivery locations</a></p>
       )}
       <p class="mt-4 text-xs opacity-40 max-w-md">{site.legal}</p>
     </div>
@@ -19,29 +19,29 @@ const topLocations = (isCitySite ? nearbyCities : locations).slice(0, 6);
       <h3 class="text-xs font-bold uppercase tracking-[0.2em] opacity-90">Shop</h3>
       {catalogEnabled && (
         <ul class="text-sm space-y-2 opacity-60 mt-3">
-          <li><a class="hover:underline" href="/products/">All Products</a></li>
-          <li><a class="hover:underline" href="/full-spectrum-cbd-oil/">Full Spectrum CBD</a></li>
-          <li><a class="hover:underline" href="/broad-spectrum-cbd-oil/">Broad Spectrum CBD</a></li>
-          <li><a class="hover:underline" href="/cbg-oil/">CBG Oil</a></li>
-          <li><a class="hover:underline" href="/cbn-oil/">CBN Oil</a></li>
+          <li><a class="inline-block py-1 hover:underline" href="/products/">All Products</a></li>
+          <li><a class="inline-block py-1 hover:underline" href="/full-spectrum-cbd-oil/">Full Spectrum CBD</a></li>
+          <li><a class="inline-block py-1 hover:underline" href="/broad-spectrum-cbd-oil/">Broad Spectrum CBD</a></li>
+          <li><a class="inline-block py-1 hover:underline" href="/cbg-oil/">CBG Oil</a></li>
+          <li><a class="inline-block py-1 hover:underline" href="/cbn-oil/">CBN Oil</a></li>
         </ul>
       )}
     </nav>
     <nav>
       <h3 class="text-xs font-bold uppercase tracking-[0.2em] opacity-90">Company</h3>
       <ul class="text-sm space-y-2 opacity-60 mt-3">
-        <li><a class="hover:underline" href="/about/">About Us</a></li>
-        <li><a class="hover:underline" href="/faq/">FAQ</a></li>
-        <li><a class="hover:underline" href="/shipping-returns/">Shipping & Returns</a></li>
-        <li><a class="hover:underline" href="/privacy/">Privacy Policy</a></li>
-        <li><a class="hover:underline" href="/terms/">Terms of Service</a></li>
+        <li><a class="inline-block py-1 hover:underline" href="/about/">About Us</a></li>
+        <li><a class="inline-block py-1 hover:underline" href="/faq/">FAQ</a></li>
+        <li><a class="inline-block py-1 hover:underline" href="/shipping-returns/">Shipping & Returns</a></li>
+        <li><a class="inline-block py-1 hover:underline" href="/privacy/">Privacy Policy</a></li>
+        <li><a class="inline-block py-1 hover:underline" href="/terms/">Terms of Service</a></li>
       </ul>
     </nav>
     <nav>
       <h3 class="text-xs font-bold uppercase tracking-[0.2em] opacity-90">{isCitySite ? 'Delivery Area' : 'Locations'}</h3>
       <ul class="text-sm space-y-2 opacity-60 mt-3">
         {topLocations.map((l) => (
-          <li><a class="hover:underline" href={`/locations/${l.slug}/`}>{l.name}</a></li>
+          <li><a class="inline-block py-1 hover:underline" href={`/locations/${l.slug}/`}>{l.name}</a></li>
         ))}
         <li><a class="text-secondary underline" href="/locations/">All locations →</a></li>
       </ul>
