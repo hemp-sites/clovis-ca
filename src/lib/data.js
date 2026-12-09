@@ -46,11 +46,7 @@ export function productName(p) {
     base = base.slice(0, sizeMatch.index).trim();
   }
   const variant = strHash(`${process.env.SITE_ID || 'us'}:${p.id}`) % 4;
-  if (!size) {
-    // рідинні добавки: варіюємо порядок, прибираючи надлишковий хвіст "| Liquid Supplement"
-    const clean = base.replace(/\s*\|\s*Liquid Supplement\s*$/i, '');
-    return variant % 2 === 0 ? `${clean} — Liquid Supplement` : `${clean} (Liquid)`;
-  }
+  if (!size) return base;
   switch (variant) {
     case 0: return `${base} — ${size}`;
     case 1: return `${base} (${size})`;
@@ -114,7 +110,6 @@ const CATEGORY_SLUGS = {
   'Buy Broad Spectrum CBD Oil': 'broad-spectrum-cbd-oil',
   'Buy CBG Oil': 'cbg-oil',
   'Buy CBN Oil': 'cbn-oil',
-  'Liquid Supplements': 'liquid-supplements',
 };
 
 const CATEGORY_META = {
@@ -133,10 +128,6 @@ const CATEGORY_META = {
   'cbn-oil': {
     title: 'CBN Oil',
     blurb: 'Cannabinol in a purified isolate format — 9,000mg per 30ml bottle, non-detect THC on the batch COA, CO2-extracted and third-party tested.',
-  },
-  'liquid-supplements': {
-    title: 'Liquid Supplements',
-    blurb: 'Organic liposomal vitamins and nutrients in a liquid delivery system — vegan, non-GMO, made in a GMP-certified facility.',
   },
 };
 
@@ -177,21 +168,6 @@ const oilSpecTable = (cat) => ({
         fmt(priceOf(p)) ?? '—',
       ];
     }),
-  },
-});
-
-const supplementSpecTable = (cat) => ({
-  h2: 'Specifications at a Glance',
-  p: 'The liposomal line is built to one uniform standard: every formula ships in the same three bottle sizes at the same daily serving, and every bottle is made fresh to order in the same GMP-certified, FDA-registered facility:',
-  table: {
-    head: ['Formula', 'Delivery system', 'Sizes', 'Daily serving', 'Price'],
-    rows: cat.products.map((p) => [
-      productName(p),
-      'Liposomal (organic sunflower lecithin)',
-      '4oz / 8oz / 16oz',
-      '1 teaspoon (5ml)',
-      fmt(priceOf(p)) ?? '—',
-    ]),
   },
 });
 
@@ -344,7 +320,7 @@ const deliveryTable = () => ({
       ['Shipping cost', 'Free'],
       ['Returns window', '30 days from delivery, full refund'],
       ['Lab reports', 'Published per batch, before purchase'],
-      ['Product range', '24 products: 8 oils, 16 liposomal supplements'],
+      ['Product range', '8 cannabinoid oils, 9,000mg strength'],
       ['Facility standard', 'GMP-certified, FDA-registered'],
     ],
   },
@@ -515,33 +491,6 @@ const CATEGORY_SECTIONS = {
       ...faqBlock('CBN oil'),
     ];
   },
-  'liquid-supplements': () => {
-    const cat = catBySlug('liquid-supplements');
-    return [
-      {
-        h2: `Organic Liposomal Supplements ${kwWhere()}`,
-        p: `The liquid supplement line ${kwWhere()} covers liposomal vitamin E, alpha lipoic acid, BCAA, CoQ10, vitamin C, B12, D3+K2, methyl B complex, glutathione, curcumin, ashwagandha, milk thistle, NAD+, astragalus, AHCC and an 18-mushroom complex. Each formula is delivered in an advanced liquid liposomal system built on certified non-GMO organic sunflower lecithin, made fresh to order in a GMP-certified, FDA-registered facility. ${kwShip()}`,
-      },
-      {
-        h2: 'Formula Standards',
-        p: 'Every supplement in the line is vegan, non-GMO, soy free and gluten free (each product page lists its exact profile). There are no fillers, binders, preservatives or artificial sweeteners. Bottles are BPA-free and UV-protected, and the liposomal base is organic sunflower lecithin rather than synthetic emulsifiers.',
-      },
-      {
-        h2: 'Available Products and Sizes',
-        p: 'Each formula ships in three sizes — 4oz (about 24 servings), 8oz (about 48) and 16oz (about 96) at one teaspoon daily. Current catalog:',
-        list: cat ? catList(cat) : [],
-      },
-      {
-        h2: 'How to Use Liposomal Supplements',
-        p: 'Take one teaspoon (5ml) daily, directly or mixed into water or your preferred beverage — the liposomal format disperses into liquids without separation. Shake well before use and refrigerate after opening. As with all products in this catalog, follow the label and consult a qualified healthcare professional first, especially if you are pregnant, nursing, taking medication or managing a condition.',
-      },
-      {
-        h2: `Ordering Liposomal Supplements ${kwWhere()}`,
-        p: `${kwShip()}${kwNearby()} Free shipping, 30-day satisfaction guarantee, made fresh to order.`,
-      },
-      ...faqBlock('liposomal supplements'),
-    ];
-  },
 };
 
 // Спільні секції для сторінок локацій (місто доставки або штат)
@@ -556,8 +505,8 @@ export function locationSections(loc) {
     {
       h2: `${site.brand} delivery area: ${name}`,
       p: isCitySite
-        ? `${name} is part of our ${citySuffix || 'local'} delivery area. ${site.brand} ships its full catalog of third-party lab-tested hemp products here — full spectrum and broad spectrum CBD oils, CBG, CBN and the organic liposomal supplement line — with free delivery, 24-hour dispatch and a 30-day satisfaction guarantee on every order. ${nearbyCities.length ? `Surrounding communities we also cover include ${nearbyCities.slice(0, 5).map((l) => l.name).join(', ')}.` : ''}`
-        : `${name} is part of our nationwide delivery area. ${site.brand} ships its full catalog of third-party lab-tested hemp products to every US state — full spectrum and broad spectrum CBD oils, CBG, CBN and the organic liposomal supplement line — with free shipping, 24-hour dispatch and a 30-day satisfaction guarantee on every order.`,
+        ? `${name} is part of our ${citySuffix || 'local'} delivery area. ${site.brand} ships its full catalog of third-party lab-tested hemp products here — full spectrum and broad spectrum CBD oils, CBG and CBN — with free delivery, 24-hour dispatch and a 30-day satisfaction guarantee on every order. ${nearbyCities.length ? `Surrounding communities we also cover include ${nearbyCities.slice(0, 5).map((l) => l.name).join(', ')}.` : ''}`
+        : `${name} is part of our nationwide delivery area. ${site.brand} ships its full catalog of third-party lab-tested hemp products to every US state — full spectrum and broad spectrum CBD oils, CBG and CBN — with free shipping, 24-hour dispatch and a 30-day satisfaction guarantee on every order.`,
     },
     deliveryTable(),
     {
@@ -621,16 +570,15 @@ export function categorySections(slug) {
   const base = (CATEGORY_SECTIONS[slug] || (() => []))();
   const cat = catBySlug(slug);
   const others = categories().filter((c) => c.slug !== slug);
-  const isSupplements = slug === 'liquid-supplements';
   const rich = [
-    cat ? (isSupplements ? supplementSpecTable(cat) : oilSpecTable(cat)) : null,
+    cat ? oilSpecTable(cat) : null,
     extractionSteps(),
     coaSection(),
-    servingSteps(isSupplements ? 'lipo' : 'mct'),
-    storageList(isSupplements ? 'lipo' : 'mct'),
-    isSupplements ? null : oilCostTable(cat),
-    isSupplements ? null : servingsMath(),
-    isSupplements ? null : labelParams(),
+    servingSteps('mct'),
+    storageList('mct'),
+    oilCostTable(cat),
+    servingsMath(),
+    labelParams(),
     complianceQuote(),
     {
       h2: 'How This Category Compares with the Rest of the Catalog',
