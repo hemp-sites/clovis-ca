@@ -145,7 +145,24 @@ const stateName = () => stateAbbr || 'your state';
 const catBySlug = (slug) => categories().find((c) => c.slug === slug);
 const catList = (cat) => cat.products.map((p) => `${productName(p)} — ${fmt(priceOf(p)) ?? 'see product page'}`);
 
-// --- Технічні константи каталогу (однакові для всіх товарів лінійки) ------
+// Технічні чипи для картки товару: сила, формат, THC, об'єм
+export function productSpecs(p) {
+  const label = `${p.name || ''} ${p.id || ''}`;
+  const specs = [];
+  const mg = label.match(/(\d[\d,]{2,})\s*mg/i);
+  if (mg) specs.push(`${mg[1]}mg`);
+  if (isLipo(p)) specs.push('Liposomal');
+  else if (/mct/i.test(label)) specs.push('MCT oil');
+  if (/broad|isolate|non[\s-]?detect/i.test(label)) specs.push('ND THC');
+  else if (/full[\s-]?spectrum/i.test(label)) specs.push('Full spectrum');
+  else if (/\bcbg\b/i.test(label) && !/cbd/i.test(label)) specs.push('CBG');
+  else if (/\bcbn\b/i.test(label) && !/cbd/i.test(label)) specs.push('CBN');
+  const size = label.match(/(\d+\s*oz\s*\/\s*\d+\s*ml)/i);
+  if (size) specs.push(size[1]);
+  return specs;
+}
+
+// Технічні константи каталогу (однакові для всіх товарів лінійки) ------
 // Секції-блоки: {h2, p?, list?(ul), ol?, table?{head,rows,note?}, quote?{text,cite?}}
 const isLipo = (p) => /liposomal/i.test(p.name || '') || /liposomal/i.test(p.id || '');
 const thcOf = (p) => (/broad|isolate|non[\s-]?detect/i.test(`${p.name} ${p.id}`) ? 'Non-detect (ND)' : 'Trace, <0.3% (COA)');
