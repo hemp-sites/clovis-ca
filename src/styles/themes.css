@@ -1,0 +1,156 @@
+/* ============================================================
+   ТЕМИ МЕРЕЖІ — перемикач дизайну на рівні конфіга.
+   Механіка: BaseLayout ставить html[data-theme="<name>"],
+   тема перевизначає токени daisyui (кольори, радіуси, шрифт).
+   Пер-сайтові кольори з sites/<id>.yaml (theme.primary/secondary)
+   приходять як inline-стиль на <html> і перекривають усе тут.
+   Додати нову тему = додати блок + ім'я в THEME_BY_KEY (data.js).
+   ============================================================ */
+
+/* --- indigo — світлий лавандовий + латунь (sacramento) --- */
+html[data-theme='indigo'] {
+  --color-base-100: oklch(97.5% 0.008 285);
+  --color-base-200: oklch(94.5% 0.014 285);
+  --color-base-300: oklch(90% 0.02 285);
+  --color-base-content: oklch(30% 0.035 270);
+  --color-primary: oklch(42% 0.11 268);
+  --color-primary-content: oklch(98% 0.01 280);
+  --color-secondary: oklch(78% 0.1 82);
+  --color-secondary-content: oklch(26% 0.04 80);
+  --color-accent: oklch(62% 0.08 300);
+  --color-accent-content: oklch(98% 0.01 300);
+  --color-neutral: oklch(25% 0.03 270);
+  --font-display: 'Fraunces', Georgia, serif;
+}
+
+/* --- copper — тил + мідь (clovis) --- */
+html[data-theme='copper'] {
+  --color-base-100: oklch(97.5% 0.008 210);
+  --color-base-200: oklch(94.5% 0.014 210);
+  --color-base-300: oklch(90% 0.02 215);
+  --color-base-content: oklch(28% 0.03 220);
+  --color-primary: oklch(44% 0.075 210);
+  --color-primary-content: oklch(98% 0.01 210);
+  --color-secondary: oklch(68% 0.115 55);
+  --color-secondary-content: oklch(25% 0.03 55);
+  --color-accent: oklch(55% 0.07 190);
+  --color-accent-content: oklch(98% 0.01 190);
+  --color-neutral: oklch(24% 0.025 220);
+  --font-display: 'Zilla Slab', Georgia, serif;
+}
+
+/* --- coastal — ніжне море + пісок, м'які кути (Tampa, Virginia Beach) --- */
+html[data-theme='coastal'] {
+  --color-base-100: oklch(98% 0.01 200);
+  --color-base-200: oklch(95.5% 0.016 200);
+  --color-base-300: oklch(91.5% 0.024 205);
+  --color-base-content: oklch(31% 0.025 230);
+  --color-primary: oklch(48% 0.09 220);
+  --color-primary-content: oklch(98% 0.01 220);
+  --color-secondary: oklch(82% 0.07 75);
+  --color-secondary-content: oklch(30% 0.04 75);
+  --color-accent: oklch(60% 0.08 190);
+  --color-accent-content: oklch(98% 0.01 190);
+  --color-neutral: oklch(27% 0.025 230);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --font-display: 'Lora', Georgia, serif;
+}
+
+/* --- desert — теплий пісок + теракота, м'які кути (Bakersfield, Tulsa, Wichita) --- */
+html[data-theme='desert'] {
+  --color-base-100: oklch(97.5% 0.014 75);
+  --color-base-200: oklch(94.5% 0.022 75);
+  --color-base-300: oklch(90% 0.03 70);
+  --color-base-content: oklch(30% 0.035 55);
+  --color-primary: oklch(50% 0.1 45);
+  --color-primary-content: oklch(98% 0.01 60);
+  --color-secondary: oklch(80% 0.09 90);
+  --color-secondary-content: oklch(28% 0.04 90);
+  --color-accent: oklch(62% 0.08 35);
+  --color-accent-content: oklch(98% 0.01 35);
+  --color-neutral: oklch(26% 0.03 55);
+  --radius-selector: 0.625rem;
+  --radius-field: 0.625rem;
+  --radius-box: 0.875rem;
+  --font-display: 'Work Sans', system-ui, sans-serif;
+  --shadow-hard: 4px 4px 0 0 var(--color-secondary);
+}
+
+/* --- sage — ніжний шавлієвий, м'які кути (резерв / health-суміжні ніші) --- */
+html[data-theme='sage'] {
+  --color-base-100: oklch(98% 0.008 140);
+  --color-base-200: oklch(95% 0.014 140);
+  --color-base-300: oklch(90.5% 0.02 140);
+  --color-base-content: oklch(30% 0.025 150);
+  --color-primary: oklch(45% 0.07 150);
+  --color-primary-content: oklch(98% 0.01 150);
+  --color-secondary: oklch(82% 0.06 115);
+  --color-secondary-content: oklch(28% 0.03 115);
+  --color-accent: oklch(60% 0.07 170);
+  --color-accent-content: oklch(98% 0.01 170);
+  --color-neutral: oklch(26% 0.02 150);
+  --radius-selector: 0.625rem;
+  --radius-field: 0.625rem;
+  --radius-box: 0.875rem;
+  --font-display: 'Lora', Georgia, serif;
+}
+
+/* --- modern — графіт + бірюза, легкий tech (Raleigh, Arlington, NOLA, Lexington) --- */
+html[data-theme='modern'] {
+  --color-base-100: oklch(98% 0.005 250);
+  --color-base-200: oklch(95% 0.008 250);
+  --color-base-300: oklch(90% 0.012 250);
+  --color-base-content: oklch(28% 0.025 260);
+  --color-primary: oklch(35% 0.045 260);
+  --color-primary-content: oklch(97% 0.01 250);
+  --color-secondary: oklch(80% 0.09 190);
+  --color-secondary-content: oklch(26% 0.04 220);
+  --color-accent: oklch(65% 0.1 190);
+  --color-accent-content: oklch(20% 0.03 220);
+  --color-neutral: oklch(24% 0.02 260);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --font-display: 'Sora', system-ui, sans-serif;
+  --shadow-hard: 6px 6px 0 0 var(--color-secondary);
+}
+
+/* М'які теми: радіуси у власних компонентах (button/chip мають border-radius: var) */
+html[data-theme='coastal'] .card-hard,
+html[data-theme='desert'] .card-hard,
+html[data-theme='sage'] .card-hard,
+html[data-theme='modern'] .card-hard {
+  border-radius: var(--radius-box);
+}
+
+/* Штучка: hero-рамка у м'яких темах — делікатна зміщена тінь замість жорсткої рамки */
+html[data-theme='coastal'] .hero-frame,
+html[data-theme='desert'] .hero-frame,
+html[data-theme='sage'] .hero-frame,
+html[data-theme='modern'] .hero-frame {
+  border: none;
+  border-radius: var(--radius-box);
+  box-shadow: 10px 10px 0 0 color-mix(in oklch, var(--color-secondary) 55%, transparent);
+}
+html[data-theme='coastal'] .hero-card,
+html[data-theme='desert'] .hero-card,
+html[data-theme='sage'] .hero-card,
+html[data-theme='modern'] .hero-card {
+  border-radius: var(--radius-box);
+}
+html[data-theme='coastal'] .hero-badge,
+html[data-theme='desert'] .hero-badge,
+html[data-theme='sage'] .hero-badge,
+html[data-theme='modern'] .hero-badge {
+  border-radius: var(--radius-field);
+}
+
+/* Штучка: marquee-стрічка в м'яких темах теж заокруглюється */
+html[data-theme='coastal'] .marquee-strip,
+html[data-theme='desert'] .marquee-strip,
+html[data-theme='sage'] .marquee-strip,
+html[data-theme='modern'] .marquee-strip {
+  border-radius: var(--radius-field);
+}

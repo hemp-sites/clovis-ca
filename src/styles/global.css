@@ -76,7 +76,7 @@ main {
 .btn-hard,
 .chip,
 .btn {
-  border-radius: 0 !important;
+  border-radius: var(--radius-field, 0rem) !important;
 }
 .btn-hard {
   display: inline-flex;
@@ -163,6 +163,7 @@ main {
 /* Прямокутна рамка-кард */
 .card-hard {
   border: 1.5px solid var(--color-base-content);
+  border-radius: var(--radius-box, 0rem);
   background: var(--color-base-100);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }

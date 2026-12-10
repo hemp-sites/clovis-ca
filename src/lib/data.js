@@ -19,6 +19,20 @@ const angle = SITE_ANGLE[SITE_KEY] || 'verification';
 const V = (variants) => variants[SITE_KEY] ?? variants.default;
 
 export const site = YAML.parse(read('site.yaml'));
+
+// Тема дизайну: ім'я з sites/<id>.yaml (theme.name) або дефолт за сайтом.
+// Пер-сайтові кольори theme.primary/secondary йдуть окремо inline-стилем (themeVars).
+const THEME_BY_KEY = { fresno: 'forest', sacramento: 'indigo', clovis: 'copper' };
+export const themeName = (site.theme && site.theme.name) || THEME_BY_KEY[SITE_KEY] || 'forest';
+export const themeVars = () => {
+  const t = site.theme || {};
+  const parts = [];
+  if (t.primary) parts.push(`--color-primary: ${t.primary}`);
+  if (t.secondary) parts.push(`--color-secondary: ${t.secondary}`);
+  if (t.base) parts.push(`--color-base-100: ${t.base}`);
+  if (t.content) parts.push(`--color-base-content: ${t.content}`);
+  return parts.join('; ');
+};
 export const catalog = YAML.parse(read('products.yaml'));
 export const geo = (site.geo || 'us').toLowerCase();
 export const catalogEnabled = site.catalog !== false;
