@@ -29,7 +29,7 @@ import { site, siteUrl, SITE_KEY } from '../lib/data.js';
           So we did it the neighborly way: we only sell what we can vouch for, one bottle at a time. The shelf
           holds 8 products — eight oils at 9,000mg, nothing else. US-grown hemp under the 2018 Farm Bill,
           supercritical CO2 extraction in a GMP-certified, FDA-registered facility, and nothing listed until its
-          batch paperwork checks out. The batch number on your bottle is the number on the published report — that
+          batch paperwork checks out. The batch number on your bottle is the number on the batch report, available on request — that
           simple promise runs everything else on this page.
         </p>
       ) : (
@@ -38,7 +38,7 @@ import { site, siteUrl, SITE_KEY } from '../lib/data.js';
           at 9,000mg, nothing else. Every product is made from US-grown hemp under the 2018
           Farm Bill, processed by supercritical CO2 extraction in a GMP-certified, FDA-registered facility, and listed
           only after its batch documentation checks out. When you order from us, the batch number printed on your
-          bottle is the batch number on the published report. That one rule drives everything else on this page.
+          bottle is the batch number on the batch report, available on request. That one rule drives everything else on this page.
         </p>
       )}
     </div>
@@ -52,7 +52,7 @@ import { site, siteUrl, SITE_KEY } from '../lib/data.js';
       <ol class="mt-5 space-y-2 opacity-80">
         <li class="flex gap-2"><span class="text-primary font-semibold shrink-0">1.</span>Supplier documentation: the farm's license under the 2018 Farm Bill program and lot records for the harvest the extract came from.</li>
         <li class="flex gap-2"><span class="text-primary font-semibold shrink-0">2.</span>A sample order — we buy the product the way you would, unannounced and at full price, not as a curated sample.</li>
-        <li class="flex gap-2"><span class="text-primary font-semibold shrink-0">3.</span>Batch match: the number on the sample bottle must match the batch on the published Certificate of Analysis. No match, no listing.</li>
+        <li class="flex gap-2"><span class="text-primary font-semibold shrink-0">3.</span>Batch match: the number on the sample bottle must match the batch on the batch Certificate of Analysis, available on request. No match, no listing.</li>
         <li class="flex gap-2"><span class="text-primary font-semibold shrink-0">4.</span>COA review: the HPLC potency panel must state measured CBD, CBG, CBN and delta-9 THC in mg per ml, and the value must be consistent with the label claim.</li>
         <li class="flex gap-2"><span class="text-primary font-semibold shrink-0">5.</span>Safety screens: heavy metals (lead, arsenic, cadmium, mercury), mycotoxins, pesticides and residual solvents must all pass on the same report.</li>
         <li class="flex gap-2"><span class="text-primary font-semibold shrink-0">6.</span>Listing: the product goes live with a link to its batch documentation, and we re-verify on new batches as they ship.</li>
@@ -111,28 +111,27 @@ import { site, siteUrl, SITE_KEY } from '../lib/data.js';
             Every price on this site assumes a measured batch, so the measurement is available on demand: each
             production batch has its own Certificate of Analysis, keyed to the batch number printed on the bottle.
             Write to
-            <a class="link link-primary" href={`mailto:support@${(site.brand || '').toLowerCase().replace(/[^a-z0-9]+/g, '')}.com`}>our support email</a>
+            <a class="link link-primary" href={`mailto:support@${siteUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '')}`}>our support email</a>
             with the product name and batch number — before ordering or after delivery — and the COA comes back to
-            you. A bottle whose number fails to match its report is grounds for a full refund under the 30-day
-            guarantee.
+            you. A bottle whose number fails to match its report is grounds for a store-credit refund under the 14-day return window.
           </>
         ) : SITE_KEY === 'clovis' ? (
           <>
             Every batch of every product we list has its own Certificate of Analysis, and the batch number printed on
             your bottle matches the number on the report. Want to see it? Write to
-            <a class="link link-primary" href={`mailto:support@${(site.brand || '').toLowerCase().replace(/[^a-z0-9]+/g, '')}.com`}>our support email</a>
+            <a class="link link-primary" href={`mailto:support@${siteUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '')}`}>our support email</a>
             with the product name and batch number — before you buy or after the box shows up — and we'll send the
-            report right over. And if the number on your bottle ever doesn't match the report, that's a full refund
-            under the 30-day guarantee, no argument.
+            report right over. And if the number on your bottle ever doesn't match the report, that's a store-credit refund
+            under the 14-day return window, no argument.
           </>
         ) : (
           <>
             Every batch of every product we list has its own Certificate of Analysis, and the batch number printed on
             your bottle matches the number on the report. To read the report for a specific batch, write to
-            <a class="link link-primary" href={`mailto:support@${(site.brand || '').toLowerCase().replace(/[^a-z0-9]+/g, '')}.com`}>our support email</a>
+            <a class="link link-primary" href={`mailto:support@${siteUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '')}`}>our support email</a>
             with the product name and batch number — before you order or after the parcel arrives — and we send the COA
             back to you. If the batch number on your bottle ever fails to match the report we send, that is grounds for a
-            full refund under our 30-day guarantee.
+            store-credit refund under our 14-day return window.
           </>
         )}
       </p>
@@ -180,10 +179,10 @@ import { site, siteUrl, SITE_KEY } from '../lib/data.js';
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Dispatch time</td><td class="px-3 py-2 opacity-80">Within 24 hours of ordering</td></tr>
-            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Transit time</td><td class="px-3 py-2 opacity-80">3–5 business days, tracked</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Dispatch time</td><td class="px-3 py-2 opacity-80">usually within 2 business days of payment</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Transit time</td><td class="px-3 py-2 opacity-80">2-7 days in transit, tracked</td></tr>
             <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Shipping cost</td><td class="px-3 py-2 opacity-80">Free{site.city ? ' across our delivery area' : ''}</td></tr>
-            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Returns window</td><td class="px-3 py-2 opacity-80">30 days from delivery, full refund</td></tr>
+            <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Returns window</td><td class="px-3 py-2 opacity-80">14 days from receipt, store-credit refund</td></tr>
             <tr class="border-b border-base-300 align-top"><td class="px-3 py-2">Lab reports</td><td class="px-3 py-2 opacity-80">Issued per batch, available on request from support</td></tr>
             <tr class="align-top"><td class="px-3 py-2">Facility standard</td><td class="px-3 py-2 opacity-80">GMP-certified, FDA-registered</td></tr>
           </tbody>

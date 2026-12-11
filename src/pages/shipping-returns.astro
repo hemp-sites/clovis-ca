@@ -1,43 +1,38 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site, SITE_KEY } from '../lib/data.js';
+import { site, supportEmail } from '../lib/data.js';
 ---
 
-<BaseLayout title={`Shipping & Returns — ${site.brand}`} description="Free US shipping on every order, 24-hour dispatch, and a 30-day satisfaction guarantee.">
+<BaseLayout title={`Shipping & Returns — ${site.brand}`} description="How orders ship and how returns work: shipping calculated at checkout, dispatch within 2 business days, 2-7 days in transit, 14-day return window with store-credit refund.">
   <section class="max-w-3xl mx-auto px-4 py-14">
     <h1 class="text-4xl font-bold tracking-tight">Shipping & Returns</h1>
-    {SITE_KEY === 'sacramento' ? (
-      <p class="mt-3 opacity-70">The logistics terms behind every price on this site: dispatch within 24 hours, 3–5 business days in transit, a 30-day refund window — published in full, the same way the batch certificates are.</p>
-    ) : SITE_KEY === 'clovis' ? (
-      <p class="mt-3 opacity-70">Here's exactly how your order travels and what happens if it's not right — no fine print, just the terms we keep on every parcel we ship.</p>
-    ) : (
-      <p class="mt-3 opacity-70">These are the logistics terms attached to every verified batch we list — dispatch, transit, and the refund window, stated before you order.</p>
-    )}
+    <p class="mt-3 opacity-70">These terms follow the supplier's published shipping and returns policy, which is the source of truth for every order.</p>
 
     <div class="mt-10 space-y-10">
       <div>
         <h2 class="text-2xl font-bold">Shipping</h2>
         <div class="mt-4 space-y-3 opacity-80 leading-relaxed">
-          <p>Free standard shipping on all orders across the USA — no minimum.</p>
-          <p>Orders are processed and dispatched within 24 hours on business days.</p>
-          <p>Delivery typically takes 3-5 business days depending on your location. A tracking number is emailed as soon as your order ships.</p>
-          <p>We currently ship within the United States only.</p>
+          <p>Shipping cost is calculated at checkout based on the weight, dimensions and delivery address of your order.</p>
+          <p>Orders are usually dispatched within 2 business days after payment. The warehouse works Monday to Friday during business hours.</p>
+          <p>Orders are usually in transit 2-7 days depending on the destination. A tracking link is emailed after your order ships.</p>
+          <p>We currently ship within the United States only. PO boxes receive mail only; military addresses (APO/FPO/DPO) ship via USPS only.</p>
+          <p>You can change the delivery address or cancel the order any time before it ships.</p>
         </div>
       </div>
 
       <div>
         <h2 class="text-2xl font-bold">Returns & Guarantee</h2>
         <div class="mt-4 space-y-3 opacity-80 leading-relaxed">
-          <p>If you're not satisfied with your purchase, contact us within 30 days of delivery for a full refund — no questions asked.</p>
-          <p>Returns do not require the product to be unopened; we stand behind every batch we sell.</p>
-          <p>Refunds are issued to the original payment method within 5–7 business days of processing.</p>
+          <p>Changed your mind? Request a return within 14 days of receiving the order. The product must be sealed and unused.</p>
+          <p>Return shipping is paid by the customer. Refunds are issued as store credit; the original shipping cost is not refunded.</p>
+          <p>Warranty claims (damaged or defective product) can be raised within 90 days of delivery. If a parcel arrives damaged, contact us with photos and we will resolve it.</p>
         </div>
       </div>
 
       <div>
         <h2 class="text-2xl font-bold">Contact</h2>
         <p class="mt-4 opacity-80">
-          Questions about an order? Reach us at <a class="link link-primary" href={`mailto:support@${(site.brand || '').toLowerCase().replace(/[^a-z0-9]+/g, '')}.com`}>our support email</a> or through the contact form on the store where you placed your order.
+          Questions about an order? Reach us at <a class="link link-primary" href={`mailto:${supportEmail()}`}>our support email</a> or through the contact form on the store where you placed your order.
         </p>
       </div>
     </div>

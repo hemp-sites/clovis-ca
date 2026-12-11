@@ -24,7 +24,7 @@ const tierPhrase = priceOf(product) / 9000 <= 0.01005 ? 'at or below' : 'just ab
 const siteIntro = {
   fresno: `This listing exists because its paperwork passed. Before a single bottle of this ${catName} reaches the shop, the batch documentation goes through six fixed checks — supplier lot records, CO2 extraction records, the third-party cannabinoid potency panel, the safety screen, the label-claim match, and the batch number printed on the bottle itself. The ${fmt(priceOf(product))} price is attached to a specific batch, not a general product line, and the Certificate of Analysis for your batch is available on request.`,
   sacramento: `The ${fmt(priceOf(product))} price on this bottle computes to about $${pricePerMg} per mg — against a market average of $0.077–$0.166 per mg for CBD oil (Leafreport, analysis of 3,000+ products, 2022). We calculate that figure from the measured content on the batch Certificate of Analysis, not the label claim, because an estimated 69% of CBD products sold online have carried inaccurate CBD or THC values (JAMA, 2017). Per-milligram pricing only means something when the milligrams are documented.`,
-  clovis: `One bottle of ${catName.toLowerCase()}, 9,000mg, that's the whole pitch. The label tells you what's in it, the batch number on the bottle matches its published lab report, and if anything about the parcel disappoints you, the 30-day guarantee covers it. We stock this ${catName.toLowerCase()} because it's one of the 8 products that cleared our checks — not because the catalog needed filling.`,
+  clovis: `One bottle of ${catName.toLowerCase()}, 9,000mg, that's the whole pitch. The label tells you what's in it, the batch number on the bottle matches its lab report, available on request, and if anything about the parcel disappoints you, the 14-day return window covers it. We stock this ${catName.toLowerCase()} because it's one of the 8 products that cleared our checks — not because the catalog needed filling.`,
 }[SITE_KEY];
 
 const whoItFits = {
@@ -38,13 +38,13 @@ const whoItFits = {
   },
   clovis: {
     heading: 'Who this bottle suits',
-    body: `This suits the plain approach: a measured 9,000mg of ${catName.toLowerCase()}, a dropper with serving marks on it, and a label that says what the batch report says. Start with the serving the label suggests, keep the bottle out of direct sunlight, and keep the batch number somewhere you can find it — it's what ties your bottle to its published report if you ever want to read it.`,
+    body: `This suits the plain approach: a measured 9,000mg of ${catName.toLowerCase()}, a dropper with serving marks on it, and a label that says what the batch report says. Start with the serving the label suggests, keep the bottle out of direct sunlight, and keep the batch number somewhere you can find it — it's what ties your bottle to its batch report, available on request if you ever want to read it.`,
   },
 }[SITE_KEY];
 
 const productFaq = {
   fresno: [
-    { q: `Where is the COA for this exact bottle?`, a: `Every batch has its own report, keyed to the batch number printed on the bottle. Email support with the product name and batch number — before ordering or after delivery — and the COA comes back to you. A mismatch between bottle and report is grounds for a full refund.` },
+    { q: `Where is the COA for this exact bottle?`, a: `Every batch has its own report, keyed to the batch number printed on the bottle. Email support with the product name and batch number — before ordering or after delivery — and the COA comes back to you. A mismatch between bottle and report is grounds for a store-credit refund.` },
     { q: `What exactly was checked before this listing went up?`, a: `Six fixed checks: supplier lot records, extraction records, the third-party potency panel, the safety screen, the label-claim match, and the printed batch number. If any document were missing or contradictory, this page would not exist.` },
     { q: `Does the ${fmt(priceOf(product))} price change with the batch?`, a: `No. The price is fixed per bottle; what changes per batch is the measured content behind it, and any batch that drifted from the label claim would fail the match check and never be listed.` },
   ],
@@ -56,7 +56,7 @@ const productFaq = {
   clovis: [
     { q: `How do I start with this bottle?`, a: `Use the dropper marks and the smallest serving on the label, keep it steady for a week or two, then adjust. The bottle stores upright in a cupboard, away from sunlight, and stays good for 12–24 months from the date on the label.` },
     { q: `Can I see the lab report before buying?`, a: `Yes — that's kind of our whole thing. Email us the product name and batch number and we'll send the report over, whether you've ordered or not.` },
-    { q: `What if I don't like it?`, a: `Send it back within 30 days of delivery for a full refund — opened or not. We'd rather have the bottle back than have you keep something that didn't work out.` },
+    { q: `What if I don't like it?`, a: `Send it back within 14 days of receipt for a store-credit refund — opened or not. We'd rather have the bottle back than have you keep something that didn't work out.` },
   ],
 }[SITE_KEY];
 const jsonLd = siteUrl
@@ -119,8 +119,8 @@ const jsonLd = siteUrl
           <a href="/shipping-returns/" class="btn-hard btn-hard--ghost btn-hard--lg">Shipping & Returns</a>
         </div>
         <div class="mt-6 space-y-1 text-sm opacity-60">
-          <p>✓ Free US shipping · ships in 24 hours</p>
-          <p>✓ 30-day satisfaction guarantee</p>
+          <p>✓ Shipping calculated at checkout · dispatches within 2 business days</p>
+          <p>✓ 14-day return window</p>
           <p>✓ Third-party lab tested</p>
         </div>
         <p class="mt-6 text-sm leading-relaxed opacity-80">{siteIntro}</p>
