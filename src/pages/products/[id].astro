@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { site, products, priceOf, fmt, imgOf, slugOf, productMd, catalogEnabled, siteUrl, productName, shortOf, metaOf, srcsetOf, SITE_KEY } from '../../lib/data.js';
+import { site, products, priceOf, fmt, imgOf, slugOf, productMd, catalogEnabled, siteUrl, productName, shortOf, metaOf, srcsetOf, sourceUrlOf, SITE_KEY } from '../../lib/data.js';
 import { marked } from 'marked';
 
 export function getStaticPaths() {
@@ -113,7 +113,7 @@ const jsonLd = siteUrl
         <p class="mt-4 text-lg opacity-70">{shortOf(product)}</p>
         <p class="mt-6 text-3xl font-bold">{fmt(priceOf(product))}</p>
         <div class="mt-6 flex gap-3 flex-wrap">
-          <a href={product.source_url} target="_blank" rel="noopener" class="btn-hard btn-hard--lg">
+          <a href={sourceUrlOf(product)} target="_blank" rel="noopener" class="btn-hard btn-hard--lg">
             Buy Now
           </a>
           <a href="/shipping-returns/" class="btn-hard btn-hard--ghost btn-hard--lg">Shipping & Returns</a>
@@ -128,13 +128,13 @@ const jsonLd = siteUrl
     </div>
 
     {descriptionHtml && (
-      <article class="mt-14 max-w-3xl prose prose-sm max-w-none">
+      <article class="mt-14 max-w-3xl prose prose-sm">
         <h2 class="text-2xl font-bold tracking-tight mb-4">Product Details</h2>
         <Fragment set:html={descriptionHtml} />
       </article>
     )}
 
-    <article class="mt-10 max-w-3xl prose prose-sm max-w-none">
+    <article class="mt-10 max-w-3xl prose prose-sm">
       <h2 class="text-2xl font-bold tracking-tight mb-4">{whoItFits.heading}</h2>
       <p>{whoItFits.body}</p>
     </article>

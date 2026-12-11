@@ -48,11 +48,23 @@ export const citySuffix = isCitySite ? (stateAbbr ? `${city}, ${stateAbbr}` : ci
 export const currencySymbol = catalog.currency?.[geo] === 'AUD' ? 'A$' : '$';
 export const products = (catalog.products || []).filter((p) => p.price_us || p.price_au);
 export const priceOf = (p) => p[`price_${geo}`] ?? p.price_us;
-export const fmt = (v) => (v ? `${currencySymbol}${v}` : null);
+export const fmt = (v) => (v === null || v === undefined || v === '' ? null : `${currencySymbol}${Number(v).toFixed(2)}`);
 export const imgOf = (p) => (p.image ? `/products/${p.image.split('/').pop()}` : null);
 
 // Канонічний базовий URL сайту: site.url з yaml, інакше *.pages.dev за SITE_ID
 export const siteUrl = (site.url || (process.env.SITE_ID ? `https://${process.env.SITE_ID}.pages.dev` : '')).replace(/\/+$/, '');
+
+// Зовнішнє посилання на товар постачальника (Hemp Therapies) з UTM-міткою цього сайту
+export const sourceUrlOf = (p) => {
+  if (!p || !p.source_url) return null;
+  try {
+    const u = new URL(p.source_url);
+    u.searchParams.set('utm_source', siteUrl.replace(/^https?:\/\//, ''));
+    u.searchParams.set('utm_medium', 'outbound');
+    u.searchParams.set('utm_campaign', 'buy-now');
+    return u.toString();
+  } catch { return p.source_url; }
+};
 
 // --- Власні назви товарів -------------------------------------------------
 // Беремо тільки технічну частину з назви джерела (без бренду постачальника),
