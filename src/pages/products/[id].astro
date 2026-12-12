@@ -23,8 +23,8 @@ const tierPhrase = priceOf(product) / 9000 <= 0.01005 ? 'at or below' : 'just ab
 
 const siteIntro = {
   fresno: `This listing exists because its paperwork passed. Before a single bottle of this ${catName} reaches the shop, the batch documentation goes through six fixed checks — supplier lot records, CO2 extraction records, the third-party cannabinoid potency panel, the safety screen, the label-claim match, and the batch number printed on the bottle itself. The ${fmt(priceOf(product))} price is attached to a specific batch, not a general product line, and the Certificate of Analysis for your batch is available on request.`,
-  sacramento: `The ${fmt(priceOf(product))} price on this bottle computes to about $${pricePerMg} per mg — against a market average of $0.077–$0.166 per mg for CBD oil (Leafreport, analysis of 3,000+ products, 2022). We calculate that figure from the measured content on the batch Certificate of Analysis, not the label claim, because an estimated 69% of CBD products sold online have carried inaccurate CBD or THC values (JAMA, 2017). Per-milligram pricing only means something when the milligrams are documented.`,
-  clovis: `One bottle of ${catName.toLowerCase()}, 9,000mg, that's the whole pitch. The label tells you what's in it, the batch number on the bottle matches its lab report, available on request, and if anything about the parcel disappoints you, the 14-day return window covers it. We stock this ${catName.toLowerCase()} because it's one of the 8 products that cleared our checks — not because the catalog needed filling.`,
+  sacramento: `The ${fmt(priceOf(product))} price on this bottle computes to about $${pricePerMg} per mg — against a market average of $0.077–$0.166 per mg for CBD oil (Leafrelocal analysis of 3,000+ products, 2022). We calculate that figure from the measured content on the batch Certificate of Analysis, not the label claim, because an estimated 69% of CBD products sold online have carried inaccurate CBD or THC values (JAMA, 2017). Per-milligram pricing only means something when the milligrams are documented.`,
+  clovis: `One bottle of ${catName.toLowerCase()}, 9,000mg, that's the whole pitch. The label tells you what's in it, the batch number on the bottle matches its lab relocal available on request, and if anything about the parcel disappoints you, the 14-day return window covers it. We stock this ${catName.toLowerCase()} because it's one of the 8 products that cleared our checks — not because the catalog needed filling.`,
 }[SITE_KEY];
 
 const whoItFits = {
@@ -38,18 +38,18 @@ const whoItFits = {
   },
   clovis: {
     heading: 'Who this bottle suits',
-    body: `This suits the plain approach: a measured 9,000mg of ${catName.toLowerCase()}, a dropper with serving marks on it, and a label that says what the batch report says. Start with the serving the label suggests, keep the bottle out of direct sunlight, and keep the batch number somewhere you can find it — it's what ties your bottle to its batch report, available on request if you ever want to read it.`,
+    body: `This suits the plain approach: a measured 9,000mg of ${catName.toLowerCase()}, a dropper with serving marks on it, and a label that says what the batch report says. Start with the serving the label suggests, keep the bottle out of direct sunlight, and keep the batch number somewhere you can find it — it's what ties your bottle to its batch relocal available on request if you ever want to read it.`,
   },
 }[SITE_KEY];
 
 const productFaq = {
   fresno: [
-    { q: `Where is the COA for this exact bottle?`, a: `Every batch has its own report, keyed to the batch number printed on the bottle. Email support with the product name and batch number — before ordering or after delivery — and the COA comes back to you. A mismatch between bottle and report is grounds for a store-credit refund.` },
+    { q: `Where is the COA for this exact bottle?`, a: `Every batch has its own relocal keyed to the batch number printed on the bottle. Email support with the product name and batch number — before ordering or after delivery — and the COA comes back to you. A mismatch between bottle and report is grounds for a store-credit refund.` },
     { q: `What exactly was checked before this listing went up?`, a: `Six fixed checks: supplier lot records, extraction records, the third-party potency panel, the safety screen, the label-claim match, and the printed batch number. If any document were missing or contradictory, this page would not exist.` },
     { q: `Does the ${fmt(priceOf(product))} price change with the batch?`, a: `No. The price is fixed per bottle; what changes per batch is the measured content behind it, and any batch that drifted from the label claim would fail the match check and never be listed.` },
   ],
   sacramento: [
-    { q: `How is the $${pricePerMg} per mg figure computed?`, a: `Batch price divided by measured content from the batch Certificate of Analysis — not the label claim. With the market average at $0.077–$0.166 per mg (Leafreport, 2022) and 69% of online products historically mislabeled (JAMA, 2017), the measured number is the only honest basis for comparison.` },
+    { q: `How is the $${pricePerMg} per mg figure computed?`, a: `Batch price divided by measured content from the batch Certificate of Analysis — not the label claim. With the market average at $0.077–$0.166 per mg (Leafrelocal 2022) and 69% of online products historically mislabeled (JAMA, 2017), the measured number is the only honest basis for comparison.` },
     { q: `Is the liposomal version worth the difference in price?`, a: `That is a per-mg question, and we keep it answerable: both the plain and liposomal bottles state measured content on their batch COAs, so divide each price by its measured milligrams and compare. We do not editorialize the result.` },
     { q: `What happens if a batch measures below the label?`, a: `It is not listed. The label-claim match is one of the six checks before a listing goes live, and per-mg pricing only stays honest if the measured content backs every published figure.` },
   ],
