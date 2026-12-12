@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { site, products, categories, catalogEnabled, citySuffix, imgOf, SITE_KEY } from '../lib/data.js';
+import { site, products, categories, catalogEnabled, citySuffix, imgOf, SITE_KEY , productName} from '../lib/data.js';
 
 const cats = catalogEnabled ? categories() : [];
 const featured = catalogEnabled ? products.slice(0, 8) : [];
@@ -41,7 +41,7 @@ const marquee = [
         <div class="hero-frame absolute -top-3 -left-3 w-full h-full border-2 border-secondary" aria-hidden="true"></div>
         <div class="hero-card relative bg-white border-2 border-base-content p-6 flex items-center justify-center">
           {heroProduct && imgOf(heroProduct) ? (
-            <img src={imgOf(heroProduct)} alt={heroProduct.name} class="max-h-72 w-auto object-contain" width="288" height="288" />
+            <img src={imgOf(heroProduct)} alt={productName(heroProduct)} class="max-h-72 w-auto object-contain" width="288" height="288" />
           ) : (
             <div class="py-16">
               <svg width="120" height="120" viewBox="0 0 24 24" fill="none" class="text-primary" aria-hidden="true">
@@ -108,7 +108,7 @@ const marquee = [
             <p>
               {site.brand} started with a spreadsheet, not a storefront. We kept benchmarking CBD prices per
               milligram and finding the same problem: labels claimed 500–1,000mg per bottle while the market
-              average price per mg (Leafrelocal 2022) hid the fact that 69% of products sold online carried
+              average price per mg (Leafreport 2022) hid the fact that 69% of products sold online carried
               inaccurate CBD or THC values (JAMA, 2017). A cheap bottle with unverified content is expensive per
               real milligram — and nothing on a shelf told you which was which.
             </p>
@@ -137,7 +137,7 @@ const marquee = [
             </p>
             <p>
               Our fix is plain: one rule, printed on nothing fancier than the batch number itself. The number on
-              your bottle has to be the number on the batch relocal available on request. US-grown hemp, 2018 Farm Bill, CO2
+              your bottle has to be the number on the batch report available on request. US-grown hemp, 2018 Farm Bill, CO2
               extraction in a GMP-certified, FDA-registered facility, and six fixed checks before anything goes
               on the shelf.
             </p>
@@ -160,7 +160,7 @@ const marquee = [
             </p>
             <p>
               So we built a shop around one rule: the batch number printed on your bottle must be the batch number on
-              the batch relocal available on request. Every product we carry is made from US-grown hemp under the 2018 Farm Bill,
+              the batch report available on request. Every product we carry is made from US-grown hemp under the 2018 Farm Bill,
               CO2-extracted in a GMP-certified, FDA-registered facility, and listed only after its documentation passes
               six fixed checks — from supplier lot records to the full safety panel on the COA.
             </p>
@@ -204,7 +204,7 @@ const marquee = [
         <p class="mt-5 leading-relaxed opacity-80">
           These are the figures our pricing is computed against, published with sources so you can audit any number
           on this site. The arithmetic that matters most: market-average CBD oil runs $0.077–$0.166 per mg
-          (Leafrelocal analysis of 3,000+ products, 2022), the "bargain tier" starts near $0.01 per mg — and our
+          (Leafreport analysis of 3,000+ products, 2022), the "bargain tier" starts near $0.01 per mg — and our
           9,000mg bottles compute to about $0.009–$0.016 per mg of documented content. That is the comparison to
           run on any shop, including this one.
         </p>
@@ -212,14 +212,14 @@ const marquee = [
         <p class="mt-5 leading-relaxed opacity-80">
           We keep a short table of market figures on the homepage because they answer the question everyone
           actually has: is this normal? The benchmark says market-average CBD oil costs $0.077–$0.166 per mg
-          (Leafrelocal 2022), bargain-tier starts around $0.01 — and our 9,000mg bottles work out to about
+          (Leafreport 2022), bargain-tier starts around $0.01 — and our 9,000mg bottles work out to about
           $0.009–$0.016 per mg, with the batch report available on request for every one. Normal is a checkable word.
         </p>
       ) : (
         <p class="mt-5 leading-relaxed opacity-80">
           We publish the figures we benchmark ourselves against, with their sources, so any number on this site can be
           checked rather than trusted. Price is the clearest example: the most cited public benchmark puts market-average
-          CBD oil at $0.077–$0.166 per mg (Leafrelocal analysis of 3,000+ products, 2022), with the "bargain tier"
+          CBD oil at $0.077–$0.166 per mg (Leafreport analysis of 3,000+ products, 2022), with the "bargain tier"
           starting around $0.01 per mg. Our 9,000mg bottles work out to about $0.009–$0.016 per mg — priced at or below
           the bargain tier, with a batch COA available on request for every bottle.
         </p>
