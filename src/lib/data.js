@@ -24,6 +24,27 @@ export const site = YAML.parse(read('site.yaml'));
 // Пер-сайтові кольори theme.primary/secondary йдуть окремо inline-стилем (themeVars).
 const THEME_BY_KEY = { fresno: 'forest', sacramento: 'indigo', clovis: 'copper' };
 export const themeName = (site.theme && site.theme.name) || THEME_BY_KEY[SITE_KEY] || 'forest';
+
+// S19: підключаємо лише шрифти, які реально використовує тема+макет (+ Inter для основного тексту)
+const THEME_FONT_CSS = {
+  indigo: 'Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700',
+  copper: 'Zilla+Slab:wght@500;600;700',
+  coastal: 'Lora:wght@500;600;700',
+  desert: 'Work+Sans:wght@500;600;700',
+  sage: 'Lora:wght@500;600;700',
+  modern: 'Sora:wght@600;700',
+  forest: 'Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700',
+  hemp: 'Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700',
+};
+export const fontFamilies = () => {
+  const parts = ['Inter:wght@400;500;600;700'];
+  const tf = THEME_FONT_CSS[themeName];
+  if (tf) parts.push(tf);
+  const lf = LAYOUT_FONTS[layoutName];
+  if (lf) parts.push(lf);
+  return [...new Set(parts)].join('&family=');
+};
+
 export const themeVars = () => {
   const t = site.theme || {};
   const parts = [];
@@ -434,7 +455,7 @@ const thcOf = (p) => (/broad|isolate|non[\s-]?detect/i.test(`${p.name} ${p.id}`)
 
 const oilSpecTable = (cat) => ({
   h2: 'Specifications at a Glance',
-  p: 'Every number below is a production constant for the current catalog, not a marketing estimate — the same values are printed on the label and verified on the batch Certificate of Analysis:',
+  p: 'Every number below is a fixed catalog value for the current catalog, not a marketing estimate — the same values are printed on the label and verified on the batch Certificate of Analysis:',
   table: {
     head: ['Product', 'Strength', 'Bottle', 'Per 1ml', 'THC on COA', 'Format', 'Price'],
     rows: cat.products.map((p) => {
@@ -479,7 +500,7 @@ const coaSection = () => ({
   ],
   quote: {
     text: 'A COA is not a certificate for a brand. It is a certificate for one batch, produced on one day, in one vessel. If the batch number on your bottle matches the report, the values on it are the composition of the liquid in your hand.',
-    cite: 'Catalog quality standard',
+    cite: 'Our catalog standard',
   },
 });
 
@@ -526,7 +547,7 @@ const storageList = (format) => ({
 });
 
 const complianceQuote = () => ({
-  h2: 'Compliance Parameters',
+  h2: 'Compliance',
   p: lawParagraph(),
   quote: {
     text: 'These statements have not been evaluated by the Food and Drug Administration. These products are not intended to diagnose, treat, cure or prevent any disease. Content on this site is technical label and testing information, not medical advice.',
@@ -555,7 +576,7 @@ const oilCostTable = (cat) => ({
   },
   quote: {
     text: 'Liposomal formats carry roughly half the mg per ml of their MCT counterparts at a higher bottle price — that difference is formulation cost, not strength. The COA states the actual content of either format.',
-    cite: 'Pricing note',
+    cite: 'How the price is set',
   },
 });
 
@@ -572,7 +593,7 @@ const servingsMath = () => ({
   },
   quote: {
     text: 'A 30ml MCT bottle holds about 600 drops at the standard 20 drops per milliliter — roughly 15mg of cannabinoids per drop; a 60ml liposomal bottle holds about 1,200 drops at 7.5mg per drop.',
-    cite: 'Dropper arithmetic',
+    cite: 'How drops are counted',
   },
 });
 
@@ -590,7 +611,7 @@ const labelParams = () => ({
 });
 
 const deliveryTable = () => ({
-  h2: 'Delivery Parameters',
+  h2: 'Delivery terms',
   p: 'The logistics behind every order are fixed and published — the same terms apply to the whole delivery area:',
   table: {
     head: ['Parameter', 'Value'],
@@ -1124,7 +1145,7 @@ export function locationSections(loc) {
       p: coaSec,
       quote: {
         text: 'The batch number printed on the bottle that arrives in your parcel is the same number on the batch report, available on request. That match is what turns a lab document into a fact about your specific purchase.',
-        cite: 'Catalog quality standard',
+        cite: 'Our catalog standard',
       },
     },
     {
@@ -1190,7 +1211,7 @@ export function categorySections(slug) {
       },
       sacramento: {
         h2: 'How This Category Compares on Price',
-        p: `Across the catalog — ${others.map((c) => c.title).join(', ')} — the production constants hold: CO2 extraction and the same GMP-certified, FDA-registered facility, third-party testing, Shipping calculated at checkout. What varies between categories is the cost structure: extraction route, conversion steps and biomass yield, which is why each category page prints its own price-per-mg range computed from batch certificates. The comparison you run should use those measured numbers.${cat ? ` Every product here links to its own page with specifications and COA details.` : ''}`,
+        p: `Across the catalog — ${others.map((c) => c.title).join(', ')} — the fixed catalog values hold: CO2 extraction and the same GMP-certified, FDA-registered facility, third-party testing, Shipping calculated at checkout. What varies between categories is the cost structure: extraction route, conversion steps and biomass yield, which is why each category page prints its own price-per-mg range computed from batch certificates. The comparison you run should use those measured numbers.${cat ? ` Every product here links to its own page with specifications and COA details.` : ''}`,
       },
       clovis: {
         h2: 'How the Rest of the Shelf Compares',
