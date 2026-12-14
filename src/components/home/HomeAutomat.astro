@@ -1,0 +1,133 @@
+---
+import { site, products, priceOf, fmt, imgOf, srcsetOf, productName , productAlt, SITE_KEY } from '../../lib/data.js';
+import { homeH1, cityFull } from '../../lib/seo.js';
+import { homeFor } from '../../lib/customtext.js';
+import { scrub } from '../../lib/ct-phrases.js';
+
+const home = homeFor(SITE_KEY);
+
+const pmg = (p) => (priceOf(p) / 9000).toFixed(4);
+const sizeOf = (p) => (p.name && p.name.includes('2oz') ? '2oz / 60ml' : '1oz / 30ml');
+const img = (p) => imgOf(p);
+const cardName = (p) => productName(p)
+  .replace(/^Hemp Therapies\s*/i, '')
+  .replace(/^9,000mg\s*/i, '')
+  .replace(/\s*[—-]\s*\doz.*$/i, '')
+  .trim();
+
+const codes = ['01', '02', '03', '04', '05', '06', '07', '08'];
+const slots = products.map((p, i) => ({
+  code: codes[i],
+  name: `9,000mg ${cardName(p)}`,
+  price: fmt(priceOf(p)),
+  pmg: `$${pmg(p)}/MG MEASURED`,
+  href: `/products/${p.id}/`,
+}));
+---
+
+<div class="lv">
+<div class="wrap">
+<div class="vhero">
+  <div><div class="kicker">{home.kicker}</div>
+  <h1>{homeH1(site)}</h1>
+  <p style="margin-top:14px;font-size:14px;opacity:.75">Now serving {cityFull(site)}: CBD, CBG and CBN oils at 9,000mg per bottle, batch reports on file.</p>
+  <p class="lede">{home.ctaP}</p>
+  <p class="mono" style="margin-top:24px;font-size:12px;color:var(--a-accent,#d8a548);letter-spacing:.1em">▶ SELECT A PRODUCT — THE PANEL SHOWS PRICE AND PRICE PER MG</p></div>
+  <div class="machine" data-slots={JSON.stringify(slots)}>
+    <div class="head"><b>{site.city ? `${site.city.toUpperCase()} Catalog` : 'US Catalog'} · 9,000MG SERIES</b><i>COA on request</i></div>
+    <div class="display">
+      <span class="dcode">01</span>
+      <span class="dname" aria-live="polite">{slots[0]?.name}</span>
+      <span class="dnum" aria-live="polite"><span class="dprice">{slots[0]?.price}</span><span class="dpmg">{slots[0]?.pmg}</span></span>
+      <a class="big-knob" href={slots[0]?.href}>View →</a>
+    </div>
+    <div class="lockers">
+    {products.map((p, i) => (
+      <div class="cell" data-idx={i}><div class="code">{codes[i]}</div>
+      {img(p) && <img src={img(p)} srcset={srcsetOf(img(p))} sizes="20vw" alt={productAlt(p)} width="200" height="140" loading="lazy" />}
+      <h2>{cardName(p)} at 9,000mg</h2>
+      <div class="row"><span class="price">{fmt(priceOf(p))}</span><a class="knob" href={`/products/${p.id}/`}><span class="sr-only">{cardName(p)} at 9,000mg: </span>View →</a></div>
+      </div>
+    ))}
+    </div>
+    <div class="slot"><span>Batch number on the label → receive report by email</span><b>TRACKED DELIVERY TO {(site.city || 'the US').toUpperCase()}</b></div>
+  </div>
+</div>
+<div class="strip">
+  <div><h2>One strength, four compounds</h2><p>All bottles at 9,000mg — MCT 300mg/ml or liposomal 150mg/ml.</p></div>
+  <div><h2>Paperwork before the listing</h2><p>Batch COA on request by batch number.</p></div>
+  <div><h2>No subscription traps</h2><p>{scrub("Postage at checkout; dispatch within 2 business days; 14-day returns.")}</p></div>
+</div>
+</div>
+</div>
+
+<style>
+.lv{background:var(--a-bg,#15181d);color:var(--a-ink2,#e8e4da);font-family:'Archivo',sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.vhero{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;padding:58px 0 50px}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.3em;color:var(--a-accent,#d8a548);text-transform:uppercase;margin-bottom:18px}
+h1{font-size:clamp(2rem, 8vw, 58px);line-height:1.04;font-weight:800;letter-spacing:-.02em;color:#fff}
+h1 span{color:var(--a-accent,#d8a548)}
+.lede{margin-top:20px;color:var(--a-muted,#9aa09a);font-size:16px;line-height:1.7}
+.vhero .mono{font-family:'JetBrains Mono',monospace}
+.machine{border:4px solid var(--a-line,#3a4048);border-radius:14px;background:linear-gradient(var(--a-panel1,#232830),var(--a-panel2,#1b2027));box-shadow:0 30px 60px -30px #000, inset 0 1px 0 var(--a-hi,#4a5158);padding:26px 26px 20px}
+.machine .head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--a-line,#3a4048);padding-bottom:14px;margin-bottom:20px}
+.machine .head b{letter-spacing:.24em;font-size:13px;color:var(--a-accent,#d8a548)}
+.machine .head i{font-family:'JetBrains Mono',monospace;font-style:normal;font-size:12px;color:var(--a-muted,#9aa09a);border:1px solid var(--a-line,#3a4048);padding:4px 10px}
+.display{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--a-line-soft,#4a4433);background:linear-gradient(var(--a-cell,#12161c),#0d1015);border-radius:8px;padding:14px 16px;margin-bottom:18px;min-width:0}
+.display .dcode{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;color:var(--a-bg,#15181d);background:var(--a-accent,#d8a548);padding:4px 9px;border-radius:4px;font-weight:700;flex-shrink:0}
+.display .dname{font-size:13.5px;font-weight:600;color:var(--a-ink,#dfe3dc);line-height:1.35;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.display .dnum{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}
+.display .dprice{font-family:'JetBrains Mono',monospace;font-weight:700;color:#fff;font-size:14px}
+.display .dpmg{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--a-muted,#9aa09a);letter-spacing:.08em}
+.big-knob{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:var(--a-bg,#15181d);background:var(--a-accent,#d8a548);border:1px solid var(--a-accent,#d8a548);padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:700;white-space:nowrap;flex-shrink:0;transition:box-shadow .15s}
+.big-knob:hover{box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+.lockers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cell{background:var(--a-cell,#12161c);border:1px solid var(--a-line,#3a4048);border-radius:6px;padding:12px;position:relative;cursor:pointer;transition:border-color .12s, box-shadow .12s}
+.cell:focus-visible{outline:2px solid var(--a-accent,#d8a548);outline-offset:2px}
+.cell.is-sel{border-color:var(--a-accent,#d8a548);box-shadow:inset 0 0 0 1px var(--a-accent,#d8a548), 0 6px 18px -8px rgba(0,0,0,.6)}
+.cell.is-sel .code{background:var(--a-accent,#d8a548);color:var(--a-bg,#15181d);padding:1px 6px;border-radius:3px;margin-left:-6px}
+.cell::before{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.07),transparent 40%);border-radius:6px;pointer-events:none}
+.cell .code{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--a-accent,#d8a548);letter-spacing:.14em}
+.cell img{width:100%;height:104px;object-fit:contain;margin:8px 0 10px}
+.cell h2{font-size:12.5px;line-height:1.35;font-weight:600;min-height:34px;color:var(--a-ink,#dfe3dc)}
+.cell .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;border-top:1px solid var(--a-line2,#2a3138);padding-top:10px}
+.cell .price{font-family:'JetBrains Mono',monospace;font-weight:700;color:#fff}
+.cell .knob{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;color:var(--a-accent,#d8a548);border:1px solid var(--a-line-soft,#4a4433);padding:4px 8px;text-decoration:none}
+.cell .knob:hover{background:var(--a-accent,#d8a548);color:var(--a-bg,#15181d)}
+.slot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;border:1px dashed var(--a-line,#3a4048);padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--a-muted,#9aa09a)}
+.slot b{color:var(--a-accent,#d8a548);letter-spacing:.14em}
+.strip{border-top:2px solid var(--a-line,#3a4048);margin-top:46px;padding:26px 0 54px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.strip h2{font-size:15px;letter-spacing:.06em;margin-bottom:6px;color:var(--a-ink,#dfe3dc)}
+.strip p{font-size:13.5px;color:var(--a-muted,#9aa09a);line-height:1.65}
+@media(max-width:960px){.lockers{grid-template-columns:repeat(2,minmax(0,1fr))}.strip{grid-template-columns:minmax(0,1fr)}.display{flex-wrap:wrap}.display .dname{white-space:normal;flex-basis:100%;order:3}}
+</style>
+
+<script>
+  const machine = document.querySelector('.machine');
+  if (machine) {
+    const slots = JSON.parse(machine.dataset.slots || '[]');
+    const cells = [...machine.querySelectorAll('.cell')];
+    const codeEl = machine.querySelector('.dcode');
+    const nameEl = machine.querySelector('.dname');
+    const priceEl = machine.querySelector('.dprice');
+    const pmgEl = machine.querySelector('.dpmg');
+    const knob = machine.querySelector('.big-knob');
+    const show = (i) => {
+      const s = slots[i];
+      if (!s) return;
+      cells.forEach((c, j) => c.classList.toggle('is-sel', j === i));
+      if (codeEl) codeEl.textContent = s.code;
+      if (nameEl) nameEl.textContent = s.name;
+      if (priceEl) priceEl.textContent = s.price;
+      if (pmgEl) pmgEl.textContent = s.pmg;
+      if (knob) knob.setAttribute('href', s.href);
+    };
+    cells.forEach((c, i) => {
+      c.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        show(i);
+      });
+    });
+  }
+</script>

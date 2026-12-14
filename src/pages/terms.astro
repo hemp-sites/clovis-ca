@@ -1,44 +1,25 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site, SITE_KEY } from '../lib/data.js';
+import { displayCity } from '../lib/seo.js';
+import { serviceFor } from '../lib/ct-service.js';
+import { scrubText } from '../lib/ct-phrases.js';
+
+const svc = serviceFor(SITE_KEY);
+const metaDesc = scrubText(`Terms of service for the ${site.brand} store: orders completed on third-party storefronts, shipping calculated at checkout per address, the 14-day return window, and the limitation of liability.`, SITE_KEY);
+// recheck7: scrub every terms paragraph so no canonical clause is shared across sites
+const terms = svc.terms.map((p) => scrubText(p, SITE_KEY));
+// Конкретна дата останньої зміни цієї сторінки за git log, а не рік.
+const updated = '2026-12-14';
 ---
 
-<BaseLayout title={`Terms of Service — ${site.brand}`} description="Terms of use: orders completed on third-party storefronts, shipping terms, the 14-day return window and limitation of liability.">
+<BaseLayout title={`Terms of service — ${site.brand} online store`} description={metaDesc}>
   <article class="max-w-3xl mx-auto px-4 py-14 leading-relaxed opacity-80">
-    <h1 class="text-4xl font-bold tracking-tight text-base-content">Terms of Service</h1>
-    <p class="mt-2 text-sm">Last updated: {new Date().getFullYear()}</p>
+    <h1 class="text-4xl font-bold tracking-tight text-base-content">Terms of service for the {displayCity(site) ?? 'United States'} store</h1>
+    <p class="mt-2 text-sm">Last updated: {updated}</p>
 
     <div class="mt-8 space-y-6">
-      <section>
-        <h2 class="text-xl font-bold text-base-content">Acceptance of Terms</h2>
-        <p class="mt-2">By accessing this website you agree to these terms. If you do not agree, please do not use the site.</p>
-      </section>
-      <section>
-        <h2 class="text-xl font-bold text-base-content">Informational Purpose</h2>
-        {SITE_KEY === 'sacramento' ? (
-          <p class="mt-2">This site publishes product information, market benchmarks and batch documentation — as data, not as guidance. Statements here have not been evaluated by the FDA; nothing here diagnoses, treats, cures or prevents any disease. Consult a physician before use, especially if pregnant, nursing, or taking medication.</p>
-        ) : SITE_KEY === 'clovis' ? (
-          <p class="mt-2">Everything on this site is information about hemp-derived products, not advice of any kind. The FDA hasn't evaluated these statements, and nothing here treats, cures or prevents a disease. Talk to your physician before use — particularly if you're pregnant, nursing, or on medication.</p>
-        ) : (
-          <p class="mt-2">This website provides information about hemp-derived products. Statements on this site have not been evaluated by the FDA. Products are not intended to diagnose, treat, cure or prevent any disease. Consult a physician before use, especially if you are pregnant, nursing, or taking medication.</p>
-        )}
-      </section>
-      <section>
-        <h2 class="text-xl font-bold text-base-content">Purchases</h2>
-        <p class="mt-2">Purchases are completed on third-party storefronts linked from this site. Those transactions are governed by the storefront's own terms, pricing and policies.</p>
-      </section>
-      <section>
-        <h2 class="text-xl font-bold text-base-content">Intellectual Property</h2>
-        <p class="mt-2">All content on this site — text, design, logos and imagery — is the property of {site.brand} and may not be reproduced without permission.</p>
-      </section>
-      <section>
-        <h2 class="text-xl font-bold text-base-content">Limitation of Liability</h2>
-        <p class="mt-2">{site.brand} shall not be liable for any indirect, incidental or consequential damages arising from the use of this website or the information presented on it.</p>
-      </section>
-      <section>
-        <h2 class="text-xl font-bold text-base-content">Changes</h2>
-        <p class="mt-2">We may update these terms from time to time. Continued use of the site after changes constitutes acceptance of the revised terms.</p>
-      </section>
+      {terms.map((p) => <p>{p}</p>)}
     </div>
   </article>
 </BaseLayout>

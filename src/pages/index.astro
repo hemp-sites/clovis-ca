@@ -1,34 +1,62 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { site, products, categories, catalogEnabled, citySuffix, imgOf, SITE_KEY , productName} from '../lib/data.js';
+import { site, products, categories, catalogEnabled, citySuffix, imgOf, SITE_KEY, layoutName, productName, brandedName } from '../lib/data.js';
+import { homeExtra } from '../lib/sitecontent.js';
+import { homeTitle, homeDesc, homeH1, cityFull } from '../lib/seo.js';
+import { homeFaq, faqSchema } from '../lib/faqbank.js';
+import FaqBlock from '../components/FaqBlock.astro';
+import { scrub, parasOf } from '../lib/ct-phrases.js';
+import { homeFor } from '../lib/customtext.js';
+
+const home = homeFor(SITE_KEY);
+import HomeLabsheet from '../components/home/HomeLabsheet.astro';
+import HomeShelf from '../components/home/HomeShelf.astro';
+import HomeNight from '../components/home/HomeNight.astro';
+import HomeMarket from '../components/home/HomeMarket.astro';
+import HomeReserve from '../components/home/HomeReserve.astro';
+import HomeAutomat from '../components/home/HomeAutomat.astro';
+import HomeDeco from '../components/home/HomeDeco.astro';
+
+const HOME_VARIANTS = { labsheet: HomeLabsheet, shelf: HomeShelf, night: HomeNight, market: HomeMarket, reserve: HomeReserve, automat: HomeAutomat, deco: HomeDeco };
+const HomeVariant = HOME_VARIANTS[layoutName] || null;
 
 const cats = catalogEnabled ? categories() : [];
 const featured = catalogEnabled ? products.slice(0, 8) : [];
 const heroProduct = featured[0];
+const homeSections = homeExtra(site);
+const homeFaqItems = homeFaq(site.city, site.state, `${SITE_KEY}|home`);
+const homeJsonLd = [faqSchema(homeFaqItems)];
 const marquee = [
   'Third-party HPLC tested',
   'CO2 extracted',
   'Liposomal delivery system',
-  'GMP-certified facility',
+  'Batch COA on request',
   '2018 Farm Bill compliant',
-  'Shipping calculated at checkout',
-  '14-day return window',
+  'Tracking on every order',
+  'Postage at checkout',
 ];
+// Порядок marquee обертається per сайт (детерміновано за SITE_KEY)
+const _h = (s) => { let x = 0; for (const ch of s) x = (x * 31 + ch.charCodeAt(0)) | 0; return Math.abs(x); };
+const marqueeRot = marquee.slice((_h(SITE_KEY) % marquee.length)).concat(marquee.slice(0, _h(SITE_KEY) % marquee.length));
 ---
 
-<BaseLayout title={citySuffix ? `${site.brand} — CBD Oil in ${citySuffix}` : `${site.brand} — Premium CBD Oil`} description={site.hero?.subtitle}>
+<BaseLayout title={homeTitle(site)} description={homeDesc(site)} jsonLd={homeJsonLd}>
+  {HomeVariant ? (
+    <HomeVariant />
+  ) : (
+  <>
   <!-- HERO: редакційна сітка, великий сериф -->
   <section class="border-b-2 border-base-content/10 bg-base-200/40 overflow-hidden">
     <div class="shell grid grid-cols-1 lg:grid-cols-[7fr_5fr] gap-10 items-center py-14 lg:py-20">
       <div>
-        <p class="rise rise-1 section-tag mb-5">Lab-tested · US grown · {citySuffix ?? 'Shipped nationwide'}</p>
+        <p class="rise rise-1 section-tag mb-5">{home.kicker} · {citySuffix ?? 'Shipped nationwide'}</p>
         <h1 class="rise rise-2 text-4xl md:text-6xl font-bold leading-[1.05]">
-          {site.hero?.title_prefix}<br/>
-          <span class="title-underline">{site.hero?.title_highlight}</span>
+          {homeH1(site)}
         </h1>
-        <p class="rise rise-3 mt-6 text-lg opacity-70 max-w-xl">{site.hero?.subtitle}</p>
-        {site.intro && <p class="rise rise-3 mt-4 opacity-55 max-w-xl text-base">{site.intro}</p>}
+        <p class="rise rise-3 mt-3 text-base opacity-70">Lab-tested CBD, CBG and CBN oils delivered in {cityFull(site)}.</p>
+        <p class="rise rise-3 mt-6 text-lg opacity-70">{site.hero?.subtitle}</p>
+        {site.intro && <p class="rise rise-3 mt-4 text-base">{site.intro}</p>}
         <div class="rise rise-4 mt-8 flex gap-4 flex-wrap">
           <a href="/products/" class="btn-hard">Shop Products
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -53,7 +81,7 @@ const marquee = [
         </div>
         {heroProduct && (
           <div class="hero-badge absolute -bottom-4 -right-2 bg-primary text-primary-content px-4 py-2 font-display text-sm font-semibold shadow-[4px_4px_0_0_var(--color-secondary)]">
-            {heroProduct.name.split('|')[0].trim()}
+            {brandedName(heroProduct)}
           </div>
         )}
       </div>
@@ -62,11 +90,14 @@ const marquee = [
 
   <!-- КОСА MARQUEE-СТРІЧКА -->
   <div class="overflow-hidden py-3 my-8">
+    <div class="shell flex justify-end pb-1">
+      <button type="button" class="chip !px-2 !py-1 !text-[0.65rem]" data-marquee-toggle aria-pressed="false">Pause ticker</button>
+    </div>
     <div class="marquee-strip bg-primary text-primary-content py-3 -mx-4" aria-hidden="true">
-    <div class="marquee-track">
+    <div class="marquee-track" data-marquee-track>
       {[0, 1].map(() => (
         <div class="flex shrink-0">
-          {marquee.map((m) => (
+          {marqueeRot.map((m) => (
             <span class="flex items-center gap-3 px-6 text-xs font-bold uppercase tracking-[0.2em] whitespace-nowrap">
               <svg width="10" height="10" viewBox="0 0 24 24" class="text-secondary" fill="currentColor" aria-hidden="true"><rect x="8" y="8" width="8" height="8"/></svg>
               {m}
@@ -77,6 +108,17 @@ const marquee = [
     </div>
     </div>
   </div>
+
+  <script>
+    // Пауза стрічки (WCAG 2.2.2)
+    const marqueeToggle = document.querySelector('[data-marquee-toggle]');
+    const marqueeTrack = document.querySelector('[data-marquee-track]');
+    marqueeToggle?.addEventListener('click', () => {
+      const paused = marqueeTrack?.classList.toggle('is-paused') ?? false;
+      marqueeToggle.setAttribute('aria-pressed', String(paused));
+      marqueeToggle.textContent = paused ? 'Play ticker' : 'Pause ticker';
+    });
+  </script>
 
   <!-- 01 — ЧОМУ МИ: лічильники + факти -->
   <section class="shell py-16">
@@ -95,11 +137,11 @@ const marquee = [
     </div>
   </section>
 
-  <!-- 01b — КОМПАНІЙСЬКА ІСТОРІЯ: чому каталог з 24 продуктів -->
+  <!-- 01b — КОМПАНІЙСЬКА ІСТОРІЯ: чому каталог малий -->
   <section class="shell py-16 border-t-2 border-base-content/10">
     <div class="reveal">
       <p class="section-tag">01b — Why We're Small</p>
-      <h2 class="text-3xl md:text-5xl mt-3 max-w-3xl">A catalog of 8 products.<br/><span class="title-underline">On purpose.</span></h2>
+      <h2 class="text-3xl md:text-5xl mt-3 max-w-3xl">A catalog of {products.length} products.<br/><span class="title-underline">On purpose.</span></h2>
     </div>
     <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
       <div class="space-y-5 leading-relaxed opacity-80">
@@ -113,13 +155,13 @@ const marquee = [
               real milligram — and nothing on a shelf told you which was which.
             </p>
             <p>
-              So we built the shop the way an analyst would: every price we publish is computed from the measured
-              content on a batch Certificate of Analysis, not the label claim. US-grown hemp, 2018 Farm Bill,
-              CO2 extraction in a GMP-certified, FDA-registered facility — and a listing only after the batch
+              So we built the shop the way an analyst would: every price we publish is a per-milligram price,
+              the bottle price divided by the labeled cannabinoid content, not a slogan. US-grown hemp, 2018 Farm Bill,
+              CO2 extraction, and a listing only after the batch
               documentation passes six fixed checks.
             </p>
             <p>
-              The catalog stays at 8 products because measured, comparable content is the product. Price per mg
+              The catalog stays at {products.length} products because measured, comparable content is the product. Price per mg
               only means something when the milligrams are real.
             </p>
             <blockquote class="border-l-4 border-primary pl-4 py-1">
@@ -137,38 +179,38 @@ const marquee = [
             </p>
             <p>
               Our fix is plain: one rule, printed on nothing fancier than the batch number itself. The number on
-              your bottle has to be the number on the batch report available on request. US-grown hemp, 2018 Farm Bill, CO2
-              extraction in a GMP-certified, FDA-registered facility, and six fixed checks before anything goes
+              your bottle has to be the number on {scrub('the batch report available on request')}. US-grown hemp, 2018 Farm Bill, CO2
+              extraction, and six fixed checks before anything goes
               on the shelf.
             </p>
             <p>
-              That's why the shelf holds 8 products and that's all: eight oils at 9,000mg. Checking takes time,
+              That's why the shelf holds {products.length} products and that's all: eight oils at 9,000mg. Checking takes time,
               and we'd rather spend it on your bottle than on expanding the catalog.
             </p>
             <blockquote class="border-l-4 border-primary pl-4 py-1">
-              <p class="italic">8 products on the shelf, a report behind every one of them.</p>
+              <p class="italic">{products.length} products on the shelf, a report behind every one of them.</p>
               <p class="mt-2 text-sm opacity-60">— The {site.brand} standard</p>
             </blockquote>
           </>
         ) : (
           <>
             <p>
-              {site.brand} started as customers, not sellers. After the 2018 Farm Bill opened the hemp market, we kept
+              We here at {site.brand} started as customers, not sellers. After the 2018 Farm Bill opened the hemp market, we kept
               ordering bottles whose paperwork didn't match the bottle: a Certificate of Analysis published for one
               batch, a different batch number — or none — on the product that arrived. The market grew faster than
               verification did, and "lab tested" on a label stopped meaning anything in particular.
             </p>
             <p>
               So we built a shop around one rule: the batch number printed on your bottle must be the batch number on
-              the batch report available on request. Every product we carry is made from US-grown hemp under the 2018 Farm Bill,
-              CO2-extracted in a GMP-certified, FDA-registered facility, and listed only after its documentation passes
+              {scrub('the batch report available on request')}. Every product we carry is made from US-grown hemp under the 2018 Farm Bill,
+              CO2-extracted, and listed only after its documentation passes
               six fixed checks — from supplier lot records to the full safety panel on the COA.
             </p>
             <p>
-              That is why the catalog stays at 8 products: eight cannabinoid oils at 9,000mg, nothing else. Verification, done properly, is slow. We think that's a feature.
+              That is why the catalog stays at {products.length} products: eight cannabinoid oils at 9,000mg, nothing else. Verification, done properly, is slow. We think that's a feature.
             </p>
             <blockquote class="border-l-4 border-primary pl-4 py-1">
-              <p class="italic">We would rather list 8 products we can defend than 80 we cannot.</p>
+              <p class="italic">We would rather list {products.length} products we can defend than 80 we cannot.</p>
               <p class="mt-2 text-sm opacity-60">— The {site.brand} standard</p>
             </blockquote>
           </>
@@ -213,15 +255,15 @@ const marquee = [
           We keep a short table of market figures on the homepage because they answer the question everyone
           actually has: is this normal? The benchmark says market-average CBD oil costs $0.077–$0.166 per mg
           (Leafreport 2022), bargain-tier starts around $0.01 — and our 9,000mg bottles work out to about
-          $0.009–$0.016 per mg, with the batch report available on request for every one. Normal is a checkable word.
+          $0.009–$0.016 per mg, with {scrub('the batch report available on request')} for every one. Normal is a checkable word.
         </p>
       ) : (
         <p class="mt-5 leading-relaxed opacity-80">
           We publish the figures we benchmark ourselves against, with their sources, so any number on this site can be
           checked rather than trusted. Price is the clearest example: the most cited public benchmark puts market-average
           CBD oil at $0.077–$0.166 per mg (Leafreport analysis of 3,000+ products, 2022), with the "bargain tier"
-          starting around $0.01 per mg. Our 9,000mg bottles work out to about $0.009–$0.016 per mg — priced at or below
-          the bargain tier, with a batch COA available on request for every bottle.
+          starting around $0.01 per mg. Our 9,000mg bottles work out to about $0.009–$0.016 per mg — compared with
+          the $0.01/mg bargain-tier mark, with a batch COA {scrub('available on request')} for every bottle.
         </p>
       )}
     </div>
@@ -275,7 +317,7 @@ const marquee = [
     </div>
     <p class="mt-5 max-w-3xl text-sm leading-relaxed opacity-60">
       Figures are quoted for market context only. We make no health statements about any product on this site; what
-      each bottle contains is stated on its batch Certificate of Analysis, available on request before you order.
+      each bottle contains is stated on its batch Certificate of Analysis, {scrub('available on request')} before you order.
     </p>
   </section>
 
@@ -319,7 +361,7 @@ const marquee = [
       <div class="shell py-20">
         <div class="reveal flex items-end justify-between flex-wrap gap-4">
           <div>
-            <p class="section-tag !text-secondary">03 — Bestsellers</p>
+            <p class="section-tag">03 — Bestsellers</p>
             <h2 class="text-3xl md:text-5xl mt-3">Most ordered</h2>
           </div>
           <a href="/products/" class="btn-hard btn-hard--gold !py-2 !px-4 !text-[0.75rem]">Full catalog</a>
@@ -358,4 +400,52 @@ const marquee = [
       </div>
     </section>
   )}
+  </>
+  )}
+
+  <!-- Додаткові унікальні секції головної (per сайт, P5) -->
+  {homeSections.length > 0 && (
+    <section class="shell py-16 border-t-2 border-base-content/10">
+      {homeSections.map((s) => (
+        <div class="mt-10 w-full">
+          <h2 class="text-2xl font-bold tracking-tight">{s.h2}</h2>
+          {parasOf(s).map((pp) => <p class="mt-4 leading-relaxed opacity-80">{pp}</p>)}
+          {s.list && (
+            <ul class="mt-4 space-y-2 opacity-80">
+              {s.list.map((item) => <li class="flex gap-2"><span class="text-secondary">▪</span>{item}</li>)}
+            </ul>
+          )}
+          {s.table && (
+            <div class="mt-5 overflow-x-auto border border-base-300">
+              <table class="w-full text-sm border-collapse">
+                <thead>
+                  <tr class="bg-primary/10 text-left">
+                    {s.table.head.map((h) => <th class="px-3 py-2 font-semibold border-b border-base-300 whitespace-nowrap">{h}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.table.rows.map((row) => (
+                    <tr class="border-b border-base-300 last:border-b-0 align-top">
+                      {row.map((cell) => <td class="px-3 py-2 opacity-80">{cell}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ))}
+    </section>
+  )}
+  <section class="shell py-10">
+    <h2 class="text-2xl font-bold tracking-tight">Where we deliver{site.city ? ` around ${site.city}` : ' in the US'}</h2>
+    <p class="mt-4 leading-relaxed opacity-80">Delivery covers {site.city ?? 'the United States'} on the published terms and reaches nearby communities such as
+      {(site.nearby_cities || []).filter((n) => !site.city || !((n.name || '').toLowerCase().includes(site.city.split(' ')[0].toLowerCase()))).slice(0, 3).map((n, i) => (
+        <>
+          {i > 0 && ', '}
+          <a class="text-primary underline" href={`/locations/${n.slug}/`}>{n.name}</a>
+        </>
+      ))}. Every area page carries the full eight-oil catalog and the same shipping terms.</p>
+  </section>
+  <FaqBlock items={homeFaqItems} heading={`Questions from ${site.city ?? 'US'} customers`} />
 </BaseLayout>

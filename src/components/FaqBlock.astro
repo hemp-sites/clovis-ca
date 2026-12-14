@@ -1,0 +1,18 @@
+---
+// FAQ block — audit9: FAQ section on every page type, with its own H2 heading.
+const { items, heading } = Astro.props;
+---
+<section class="shell py-10">
+  <h2 class="text-2xl font-bold tracking-tight">{heading}</h2>
+  <div class="mt-6 space-y-3">
+    {items.map((f, i) => (
+      <details class="cool-faq bg-base-100 border border-base-content/15 p-4">
+        <summary class="flex min-h-11 items-center justify-between gap-4 py-2 font-display font-semibold">
+          {f.q}
+          <svg class="faq-chevron shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </summary>
+        <div class="faq-body"><div><p class="pt-3 text-sm opacity-70">{f.a}</p></div></div>
+      </details>
+    ))}
+  </div>
+</section>

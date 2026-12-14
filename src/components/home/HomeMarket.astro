@@ -1,0 +1,70 @@
+---
+import { site, products, priceOf, fmt, imgOf, srcsetOf, productName, productAlt, SITE_KEY } from '../../lib/data.js';
+import { homeH1, cityFull } from '../../lib/seo.js';
+import { homeFor } from '../../lib/customtext.js';
+
+const home = homeFor(SITE_KEY);
+const pmg = (p) => (priceOf(p) / 9000).toFixed(4);
+const sizeOf = (p) => (p.name && p.name.includes('2oz') ? '2oz / 60ml' : '1oz / 30ml');
+const img = (p) => imgOf(p);
+const cardName = (p) => productName(p)
+  .replace(/^Hemp Therapies\s*/i, '')
+  .replace(/^9,000mg\s*/i, '')
+  .replace(/\s*[—-]\s*\doz.*$/i, '')
+  .trim();
+
+---
+
+<div class="lv">
+<div class="ticker" aria-hidden="true">
+{[0, 1].map(() => products.map((p) => (
+  <span>{p.id.toUpperCase().slice(0, 12)} ${pmg(p)}/MG</span>
+)))}
+</div>
+<div class="wrap">
+<div class="vhero"><div class="kicker">{home.kicker}</div>
+<h1>{homeH1(site)}</h1>
+<p style="margin-top:12px;font-size:14px;opacity:.75">On offer in {cityFull(site)}: the complete 9,000mg range, prices to the cent.</p>
+<p class="lede">{home.marketP}</p></div>
+<div class="grid">
+{products.map((p) => (
+  <a class="card" href={`/products/${p.id}/`}>
+    {img(p) && <img src={img(p)} srcset={srcsetOf(img(p))} sizes="(max-width:700px) 46vw, 22vw" alt={productAlt(p)} width="288" height="200" loading="lazy" />}
+    <span class="cn">9,000mg {cardName(p)}</span>
+    <span class="cs">{sizeOf(p)} · batch COA keyed to bottle</span>
+    <span class="cp">{fmt(priceOf(p))} · <b>${pmg(p)}/mg</b></span>
+    <span class="buy">View →</span>
+  </a>
+))}
+</div>
+<p class="note">{home.lede}</p>
+</div>
+</div>
+
+<style>
+.lv{background:var(--m-bg3,#0b0e11);color:var(--m-ink,#dfe5e6);font-family:'JetBrains Mono',monospace;font-size:13px}
+.wrap{max-width:1220px;margin:0 auto;padding:0 24px}
+.ticker{border-bottom:1px solid var(--m-panel,#1e262c);padding:9px 0;white-space:nowrap;overflow:hidden;font-size:11.5px;color:var(--m-muted,#7d8a8c)}
+.ticker span{margin-right:38px}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--m-panel,#1e262c)}
+.brand{font-size:16px;font-weight:700;letter-spacing:.06em}.brand i{color:var(--m-accent,#3ddc84);font-style:normal}
+.topbar nav a{color:var(--m-muted3,#9aa7a9);text-decoration:none;margin-left:22px}
+.vhero{padding:66px 0 40px}
+.kicker{font-size:12px;letter-spacing:.28em;color:var(--m-muted,#7d8a8c);text-transform:uppercase;margin-bottom:20px}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem, 8vw, 56px);line-height:1.05;letter-spacing:-.02em;color:#fff;max-width:22ch}
+h1 b{color:var(--m-accent,#3ddc84)}
+.lede{margin-top:20px;color:var(--m-muted2,#8a9799);line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:34px 0 20px}
+.card{border:1px solid var(--m-panel,#1e262c);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:var(--m-bg2,#10151a)}
+.card:hover{border-color:var(--m-accent,#3ddc84)}
+.card img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:4px}
+.cn{font-weight:700;color:var(--m-ink2,#e8edef);line-height:1.35}
+.cs{font-size:12px;color:var(--m-muted3,#9aa7a9)}
+.cp{margin-top:auto;padding-top:6px;color:#fff;font-weight:700}.cp b{color:var(--m-accent,#3ddc84)}
+.buy{border:1px solid var(--m-line,#2a3547);color:var(--m-ink,#dfe5e6);text-decoration:none;padding:7px 0;text-align:center;border-radius:4px;margin-top:4px}
+.buy:hover{border-color:var(--m-accent,#3ddc84);color:var(--m-accent,#3ddc84)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:20px}.bars i{width:5px;background:var(--m-accent-deep,#1f4d38);border-radius:1px}.bars i.h{background:var(--m-accent,#3ddc84)}
+.note{font-size:12px;color:var(--m-muted3,#9aa7a9);padding-bottom:60px;line-height:1.7;max-width:80ch}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+
+</style>

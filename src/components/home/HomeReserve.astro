@@ -1,0 +1,76 @@
+---
+import { site, products, priceOf, fmt, imgOf, srcsetOf, productName , productAlt, SITE_KEY, citySuffix } from '../../lib/data.js';
+import { homeH1, cityFull } from '../../lib/seo.js';
+import { homeFor } from '../../lib/customtext.js';
+import { scrub } from '../../lib/ct-phrases.js';
+
+const home = homeFor(SITE_KEY);
+
+const sizeOf = (p) => (p.name && p.name.includes('2oz') ? '2oz / 60ml' : '1oz / 30ml');
+const img = (p) => imgOf(p);
+const cardName = (p) => productName(p)
+  .replace(/^Hemp Therapies\s*/i, '')
+  .replace(/^9,000mg\s*/i, '')
+  .replace(/\s*[—-]\s*\doz.*$/i, '')
+  .trim();
+
+---
+
+<div class="lv">
+<div class="wrap">
+<div class="vhero">
+<div class="orn">—— ◆ ——</div>
+<div class="kicker">{home.kicker}</div>
+<h1>{homeH1(site)}</h1>
+<p style="margin-top:14px;font-size:14px;opacity:.75">Reserved for {cityFull(site)}: the complete eight-oil catalog at 9,000mg per bottle.</p>
+<p class="lede">{home.ctaP}</p>
+<a class="cta" href="/products/">Shop the catalog</a>
+<div class="limits"><span>Strength <b>9,000 MG</b></span><span>Δ9-THC <b>≤0.3% DW</b></span><span>COA <b>ON REQUEST</b></span></div>
+</div>
+<div class="cards">
+{products.map((p, i) => (
+  <div class="gcard"><div class="in"><div class="suit">{['◆', '♠', '♣', '♦'][i % 4]}</div>
+  {img(p) && <img src={img(p)} srcset={srcsetOf(img(p))} sizes="(max-width:960px) 50vw, 24vw" alt={productAlt(p)} width="288" height="200" loading="lazy" />}
+  <h2>{cardName(p)} at 9,000mg</h2><div class="sz">{sizeOf(p).toUpperCase()} · BATCH ON FILE</div>
+  <div class="row"><span class="price">{fmt(priceOf(p))}</span><a href={`/products/${p.id}/`}><span class="sr-only">{cardName(p)} at 9,000mg: </span>View →</a></div></div></div>
+))}
+</div>
+<div class="foot"><span>{scrub("14-day returns · dispatch within 2 business days")}</span><span>Tracked delivery across {citySuffix ?? 'the United States'}</span></div>
+</div>
+</div>
+
+<style>
+.lv{background:radial-gradient(1200px 600px at 50% -10%,var(--r-bg-near,#16382a) 0%,var(--r-bg-mid,#0b1f17) 55%,var(--r-bg-far,#06120d) 100%);color:var(--r-ink,#e9e2cf);font-family:'Cormorant Garamond',serif;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:26px 0;border-bottom:1px solid rgba(214,178,94,.35)}
+.brand{font-family:'Cinzel',serif;font-weight:700;letter-spacing:.3em;font-size:17px;background:linear-gradient(100deg,var(--r-accent-soft,#f7e6a2),var(--r-accent,#c9972f) 40%,var(--r-accent-hi,#f2dc8e) 60%,var(--r-accent-deep,#b8860b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.topbar nav a{color:var(--r-ink-nav,#cfc5a8);text-decoration:none;font-family:'Cinzel',serif;font-size:12px;letter-spacing:.22em;margin-left:26px}
+.topbar nav a:hover{color:var(--r-accent-hi,#f2dc8e)}
+.vhero{text-align:center;padding:74px 0 54px}
+.orn{color:var(--r-accent,#c9972f);letter-spacing:.6em;font-size:15px}
+.kicker{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.42em;color:var(--r-accent,#c9972f);text-transform:uppercase;margin:18px 0 22px}
+h1{font-family:'Cinzel',serif;font-size:clamp(2rem, 8vw, 62px);font-weight:700;line-height:1.08;letter-spacing:.04em;background:linear-gradient(100deg,var(--r-accent-soft,#f7e6a2),var(--r-accent,#c9972f) 35%,var(--r-accent-pale,#fff3c4) 50%,var(--r-accent,#c9972f) 65%,var(--r-accent-soft,#f7e6a2));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+@media (forced-colors: active){h1{background:none;color:CanvasText;-webkit-text-fill-color:CanvasText;animation:none}}
+.lede{font-size:20px;font-style:italic;color:var(--r-ink-muted,#c9c0a6);margin:22px 0 34px;line-height:1.6}
+.cta{display:inline-block;font-family:'Cinzel',serif;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--r-accent-hi,#f2dc8e);text-decoration:none;padding:16px 44px;background:linear-gradient(var(--r-btn1,#0e241b),var(--r-bg,#0a1a13));border:1px solid var(--r-accent,#c9972f);box-shadow:0 0 0 1px var(--r-bg,#0a1a13),0 0 24px rgba(201,151,47,.35),inset 0 0 18px rgba(201,151,47,.12)}
+.cta:hover{box-shadow:0 0 0 1px var(--r-bg,#0a1a13),0 0 34px rgba(201,151,47,.6),inset 0 0 24px rgba(201,151,47,.22)}
+.limits{display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin:44px 0 10px}
+.limits span{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.24em;color:var(--r-accent,#c9972f);border:1px solid rgba(201,151,47,.5);padding:10px 22px;border-right:none}
+.limits span:last-child{border-right:1px solid rgba(201,151,47,.5)}
+.limits b{color:var(--r-accent-hi,#f2dc8e)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:34px 0 30px}
+.gcard{position:relative;background:linear-gradient(160deg,var(--r-card1,#0f2a1f),var(--r-bg,#0a1a13));padding:1px;border-radius:3px;background-image:linear-gradient(160deg,rgba(247,230,162,.8),rgba(201,151,47,.25) 40%,rgba(247,230,162,.65))}
+.gcard .in{background:linear-gradient(165deg,var(--r-card2,#10291e),var(--r-card3,#09150f));padding:20px 18px;height:100%;display:flex;flex-direction:column;border-radius:2px}
+.gcard .suit{color:var(--r-accent,#c9972f);font-size:15px;letter-spacing:.4em}
+.gcard img{width:100%;height:140px;object-fit:contain;margin:12px 0 14px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.gcard h2{font-size:19px;font-weight:600;line-height:1.3;color:var(--r-ink-card,#efe8d3)}
+.gcard .sz{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.2em;color:var(--r-ink-dim,#b3ac95);margin:5px 0 14px}
+.gcard .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;border-top:1px solid rgba(201,151,47,.3);padding-top:12px}
+.gcard .price{font-size:21px;font-weight:700;background:linear-gradient(100deg,var(--r-accent-soft,#f7e6a2),var(--r-accent,#c9972f));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gcard a{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.24em;color:var(--r-accent,#c9972f);text-decoration:none}
+.gcard a:hover{color:var(--r-accent-hi,#f2dc8e)}
+.foot{border-top:1px solid rgba(214,178,94,.35);margin-top:30px;padding:28px 0 54px;display:flex;justify-content:space-between;font-size:15px;font-style:italic;color:var(--r-ink-dim,#a89f85)}
+@media(max-width:960px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>

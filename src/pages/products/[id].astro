@@ -1,7 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { site, products, priceOf, fmt, imgOf, slugOf, productMd, catalogEnabled, siteUrl, productName, shortOf, metaOf, srcsetOf, sourceUrlOf, SITE_KEY } from '../../lib/data.js';
+import { site, products, priceOf, fmt, imgOf, slugOf, productMd, catalogEnabled, siteUrl, productName, shortOf, metaOf, srcsetOf, sourceUrlOf, SITE_KEY , productAlt } from '../../lib/data.js';
+import { productExtra } from '../../lib/sitecontent.js';
+import { prodTitle, prodDesc, displayCity } from '../../lib/seo.js';
+import { prodFaq, faqSchema } from '../../lib/faqbank.js';
+import FaqBlock from '../../components/FaqBlock.astro';
+import { customProductShell } from '../../lib/customtext.js';
+import { phraseFor, scrubText, parasOf } from '../../lib/ct-phrases.js';
 import { marked } from 'marked';
 
 export function getStaticPaths() {
@@ -9,7 +15,25 @@ export function getStaticPaths() {
 }
 
 const { product } = Astro.props;
-const descriptionHtml = marked.parse(productMd(product.id));
+// Per-site product-page shell (ct-shell-products.js): FDA disclaimer, batch-COA
+// bullets and the intro paragraph are unique per site; fall back to shared text.
+const shell = customProductShell[SITE_KEY] ?? {};
+// recheck6: per-site unique FDA disclaimer (legal meaning identical on every site).
+const FALLBACK_DISCLAIMER = phraseFor(SITE_KEY, 'fda');
+// recheck7: scrub the disclaimer/COA lines too - the intent clause
+// ("not intended to diagnose, treat, cure or prevent...") must also be unique per site.
+const shellDisclaimer = shell.disclaimer ?? FALLBACK_DISCLAIMER;
+const shellCoa = (Array.isArray(shell.coa) && shell.coa.length ? shell.coa : [phraseFor(SITE_KEY, 'coa')]).map((l) => scrubText(l, SITE_KEY));
+let productMdText = productMd(product.id);
+if (productMdText) {
+  // scrub canonical shared clauses FIRST, before inserting per-site variants
+  productMdText = scrubText(productMdText, SITE_KEY);
+  // (a) per-site FDA disclaimer replaces the shared italic block in the description
+  productMdText = productMdText.replace(/\*The information provided is for educational purposes[\s\S]*?before use\.\*/, () => `*${shellDisclaimer}*`);
+  // (b) per-site COA bullet(s) replace the shared "Certificate of Analysis ..." line
+  productMdText = productMdText.replace(/^- .*Certificate of Analysis.*$/m, () => shellCoa.map((l) => `- ${l}`).join('\n'));
+}
+const descriptionHtml = marked.parse(productMdText);
 const related = catalogEnabled
   ? products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4)
   : [];
@@ -20,14 +44,49 @@ const catKey = catLow.includes('cbn') ? 'cbn' : catLow.includes('cbg') ? 'cbg' :
 const catName = { full: 'Full-spectrum CBD oil', broad: 'Broad-spectrum CBD oil', cbg: 'CBG oil', cbn: 'CBN oil' }[catKey];
 const pricePerMg = (priceOf(product) / 9000).toFixed(3);
 const tierPhrase = priceOf(product) / 9000 <= 0.01005 ? 'at or below' : 'just above';
+// Нормалізований опис для productExtra (sitecontent.js): факти картки товару
+const lipo = /liposomal/i.test(`${product.name} ${product.id}`);
+const thcLine = /broad|isolate|non/i.test(`${product.name} ${product.id}`) ? 'non-detect THC' : 'trace THC within the 0.3% federal limit';
+const perMgRaw = priceOf(product) / 9000;
+const perMgFmt = perMgRaw.toFixed(perMgRaw < 0.01 ? 4 : 3).replace(/0+$/, '').replace(/\.$/, '');
+const pinfo = {
+  id: product.id,
+  label: productName(product),
+  price: fmt(priceOf(product)),
+  perMg: perMgFmt,
+  per1000: (priceOf(product) / 9).toFixed(2),
+  perDropCost: (perMgRaw * (lipo ? 7.5 : 15)).toFixed(2),
+  mg: '9,000mg',
+  volume: lipo ? '60ml (2 fl oz)' : '30ml (1 fl oz)',
+  perMl: lipo ? '150mg' : '300mg',
+  perDrop: lipo ? '7.5mg' : '15mg',
+  carrier: lipo ? 'a liposomal phospholipid carrier' : 'an MCT oil base',
+  thc: thcLine,
+  catName: catName.toLowerCase(),
+  brand: site.brand,
+  citySuffix: site.city ? `${site.city}, ${site.state_abbr || ''}` : null,
+};
+const extraSections = productExtra(pinfo, site).map((s) => ({ ...s, h2: scrubText(s.h2, SITE_KEY), p: scrubText(s.p, SITE_KEY) }));
+const prodFaqItems = prodFaq(catKey, catName, site.city || 'the United States', `${SITE_KEY}|${product.id}`);
+// Нові сайти мережі ще не мають власного голосу — беремо нейтральний default
+const pick = (o) => o[SITE_KEY] ?? o.default;
+// Галочки під ціною — варіанти per сайт
+const checks = pick({
+  tucson: ['✓ Tracking link emailed after shipment', '✓ 14-day return window · store-credit refund', '✓ Batch COA on request by batch number'],
+  sacto: ['✓ Postage computed at checkout for your address', '✓ 14-day return window · store-credit refund', '✓ Per-mg price listed for every bottle'],
+  fresno: ['✓ Tracking link emailed after shipment', '✓ 14-day return window · store-credit refund', '✓ Batch report matched to the label'],
+  default: ['✓ Tracking link emailed after shipment', '✓ 14-day return window · store-credit refund', '✓ Third-party lab tested'],
+}).map((c) => scrubText(c, SITE_KEY));
 
-const siteIntro = {
+const siteIntro = shell.intro ?? pick({
   fresno: `This listing exists because its paperwork passed. Before a single bottle of this ${catName} reaches the shop, the batch documentation goes through six fixed checks — supplier lot records, CO2 extraction records, the third-party cannabinoid potency panel, the safety screen, the label-claim match, and the batch number printed on the bottle itself. The ${fmt(priceOf(product))} price is attached to a specific batch, not a general product line, and the Certificate of Analysis for your batch is available on request.`,
-  sacramento: `The ${fmt(priceOf(product))} price on this bottle computes to about $${pricePerMg} per mg — against a market average of $0.077–$0.166 per mg for CBD oil (Leafreport analysis of 3,000+ products, 2022). We calculate that figure from the measured content on the batch Certificate of Analysis, not the label claim, because an estimated 69% of CBD products sold online have carried inaccurate CBD or THC values (JAMA, 2017). Per-milligram pricing only means something when the milligrams are documented.`,
+  sacramento: `The ${fmt(priceOf(product))} price on this bottle computes to about $${pricePerMg} per mg — against a market average of $0.077–$0.166 per mg for CBD oil (Leafreport analysis of 3,000+ products, 2022). That per-mg figure is the bottle price divided by the labeled 9,000mg, and the batch Certificate of Analysis for your bottle is available on request: an estimated 69% of CBD products sold online have carried inaccurate CBD or THC values (JAMA, 2017), so per-milligram pricing only means something when the milligrams are checkable.`,
   clovis: `One bottle of ${catName.toLowerCase()}, 9,000mg, that's the whole pitch. The label tells you what's in it, the batch number on the bottle matches its lab report available on request, and if anything about the parcel disappoints you, the 14-day return window covers it. We stock this ${catName.toLowerCase()} because it's one of the 8 products that cleared our checks — not because the catalog needed filling.`,
-}[SITE_KEY];
+  default: `This ${catName} ships with its batch documentation tied to the bottle: the batch number printed on the label links your order to the third-party report for that batch, and the report is available on request before or after checkout. Tracked delivery covers ${displayCity(site) ?? 'the United States'} and surrounding areas.`,
+});
+const siteIntroText = scrubText(siteIntro, SITE_KEY);
 
-const whoItFits = {
+const whoItFitsRaw = pick({
   fresno: {
     heading: 'How we verified this batch',
     body: `Verification, not impression, is the standard here. The potency panel on the COA confirms the cannabinoid content printed on the label; the safety panel screens for the contaminants a CO2-extracted hemp product can pick up between field and bottle; the batch number ties the report to the exact bottle in your order. If any document for this batch were missing or mismatched, the product would not appear on this page — that rule has no exceptions, and it is why the catalog stays at 8 products.`,
@@ -38,27 +97,38 @@ const whoItFits = {
   },
   clovis: {
     heading: 'Who this bottle suits',
-    body: `This suits the plain approach: a measured 9,000mg of ${catName.toLowerCase()}, a dropper with serving marks on it, and a label that says what the batch report says. Start with the serving the label suggests, keep the bottle out of direct sunlight, and keep the batch number somewhere you can find it — it's what ties your bottle to its batch report available on request if you ever want to read it.`,
+    body: `This suits the plain approach: a measured 9,000mg of ${catName.toLowerCase()}, a dropper with serving marks on it, and a label that says what the batch report says. Follow the serving printed on the label, keep the bottle out of direct sunlight, and keep the batch number somewhere you can find it — it's what ties your bottle to its batch report available on request if you ever want to read it.`,
   },
-}[SITE_KEY];
+  default: {
+    heading: 'What comes with the bottle',
+    body: `A dropper with serving marks, a batch number that links the bottle to its third-party report and storage guidance on the label — keep it upright, out of direct sunlight. Support answers questions by email before or after you order.`,
+  },
+});
+const whoItFits = { heading: scrubText(whoItFitsRaw.heading, SITE_KEY), body: scrubText(whoItFitsRaw.body, SITE_KEY) };
 
-const productFaq = {
+const productFaqRaw = pick({
   fresno: [
-    { q: `Where is the COA for this exact bottle?`, a: `Every batch has its own report keyed to the batch number printed on the bottle. Email support with the product name and batch number — before ordering or after delivery — and the COA comes back to you. A mismatch between bottle and report is grounds for a store-credit refund.` },
+    { q: `Where is the COA for this exact bottle?`, a: `Every batch has its own report keyed to the batch number printed on the bottle. Email support with the product name and batch number — before ordering or after delivery — and the COA comes back to you. A mismatch between bottle and report is covered under the warranty terms (90 days).` },
     { q: `What exactly was checked before this listing went up?`, a: `Six fixed checks: supplier lot records, extraction records, the third-party potency panel, the safety screen, the label-claim match, and the printed batch number. If any document were missing or contradictory, this page would not exist.` },
     { q: `Does the ${fmt(priceOf(product))} price change with the batch?`, a: `No. The price is fixed per bottle; what changes per batch is the measured content behind it, and any batch that drifted from the label claim would fail the match check and never be listed.` },
   ],
   sacramento: [
-    { q: `How is the $${pricePerMg} per mg figure computed?`, a: `Batch price divided by measured content from the batch Certificate of Analysis — not the label claim. With the market average at $0.077–$0.166 per mg (Leafreport 2022) and 69% of online products historically mislabeled (JAMA, 2017), the measured number is the only honest basis for comparison.` },
-    { q: `Is the liposomal version worth the difference in price?`, a: `That is a per-mg question, and we keep it answerable: both the plain and liposomal bottles state measured content on their batch COAs, so divide each price by its measured milligrams and compare. We do not editorialize the result.` },
+    { q: `How is the $${pricePerMg} per mg figure computed?`, a: `Bottle price divided by the labeled 9,000mg; the batch Certificate of Analysis for your bottle is available on request. With the market average at $0.077–$0.166 per mg (Leafreport 2022) and 69% of online products historically mislabeled (JAMA, 2017), a checkable number is the only honest basis for comparison.` },
+    { q: `Is the liposomal version worth the difference in price?`, a: `That is a per-mg question, and we keep it answerable: both the plain and liposomal bottles are 9,000mg, so divide each price by 9,000 and compare; the batch COA for either is available on request. We do not editorialize the result.` },
     { q: `What happens if a batch measures below the label?`, a: `It is not listed. The label-claim match is one of the six checks before a listing goes live, and per-mg pricing only stays honest if the measured content backs every published figure.` },
   ],
   clovis: [
-    { q: `How do I start with this bottle?`, a: `Use the dropper marks and the smallest serving on the label, keep it steady for a week or two, then adjust. The bottle stores upright in a cupboard, away from sunlight, and stays good for 12–24 months from the date on the label.` },
+    { q: `How do I start with this bottle?`, a: `Follow the serving printed on the label. The bottle stores upright in a cupboard, away from sunlight, and stays good for 12 to 24 months from the date on the label.` },
     { q: `Can I see the lab report before buying?`, a: `Yes — that's kind of our whole thing. Email us the product name and batch number and we'll send the report over, whether you've ordered or not.` },
-    { q: `What if I don't like it?`, a: `Send it back within 14 days of receipt for a store-credit refund — opened or not. We'd rather have the bottle back than have you keep something that didn't work out.` },
+    { q: `What if I don't like it?`, a: `Request a return within 14 days of receipt — the product must be sealed and unused. Refunds are issued as store credit; return shipping is paid by the customer.` },
   ],
-}[SITE_KEY];
+  default: [
+    { q: `Do you deliver to ${site.city || 'my address'}?`, a: `Yes — we ship across the United States. Shipping cost is calculated at checkout; orders are usually dispatched within 2 business days and arrive in 2 to 7 days with tracking.` },
+    { q: `How do I get the lab report for this bottle?`, a: `The batch number printed on the bottle keys the third-party report. Email support with the product name and batch number — before ordering or after delivery — and the report comes back to you.` },
+    { q: `What if I'm not satisfied?`, a: `Request a return within 14 days of receipt (sealed, unused) for a store-credit refund. Storage guidance is on the label: upright, out of direct sunlight, room temperature.` },
+  ],
+});
+const productFaq = productFaqRaw.map((f) => ({ q: scrubText(f.q, SITE_KEY), a: scrubText(f.a, SITE_KEY) }));
 const jsonLd = siteUrl
   ? [
       {
@@ -71,9 +141,31 @@ const jsonLd = siteUrl
         offers: {
           '@type': 'Offer',
           url: `${siteUrl}/products/${product.id}/`,
+          sku: product.id,
           price: String(priceOf(product)),
           priceCurrency: 'USD',
           availability: 'https://schema.org/InStock',
+          // Значення з публічної політики доставки/повернення (deliveryTable у data.js):
+          // dispatch до 2 роб. днів, транзит 2–7 днів, 14 днів на повернення,
+          // повернення поштою за рахунок покупця, відшкодування store credit.
+          shippingDetails: {
+            '@type': 'OfferShippingDetails',
+            shippingDestination: { '@type': 'DefinedRegion', addressCountry: (site.geo || 'us').toUpperCase() },
+            deliveryTime: {
+              '@type': 'ShippingDeliveryTime',
+              handlingTime: { '@type': 'QuantitativeValue', maxValue: 2, unitCode: 'DAY' },
+              transitTime: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 7, unitCode: 'DAY' },
+            },
+          },
+          hasMerchantReturnPolicy: {
+            '@type': 'MerchantReturnPolicy',
+            applicableCountry: (site.geo || 'us').toUpperCase(),
+            returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+            merchantReturnDays: 14,
+            returnMethod: 'https://schema.org/ReturnByMail',
+            returnFees: 'https://schema.org/ReturnShippingFees',
+            refundType: 'https://schema.org/StoreCreditRefund',
+          },
         },
       },
       {
@@ -90,7 +182,7 @@ const jsonLd = siteUrl
   : [];
 ---
 
-<BaseLayout title={productName(product).length + site.brand.length + 3 <= 60 ? `${productName(product)} — ${site.brand}` : productName(product)} description={metaOf(product)} ogImage={prodImg} ogType="product" jsonLd={jsonLd}>
+<BaseLayout title={prodTitle(productName(product), site)} description={prodDesc(pinfo, site)} ogImage={prodImg} ogImageAlt={productAlt(product)} jsonLd={[...jsonLd, faqSchema(prodFaqItems)]}>
   <section class="max-w-6xl mx-auto px-4 py-10">
     <div class="breadcrumbs text-sm opacity-60">
       <ul>
@@ -104,12 +196,13 @@ const jsonLd = siteUrl
     <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-10">
       <div class="border border-base-content/15 bg-white p-8 flex items-center justify-center">
         {imgOf(product) && (
-          <img src={imgOf(product)} srcset={srcsetOf(imgOf(product))} sizes="(max-width: 768px) 100vw, 448px" alt={productName(product)} class="max-h-96 w-auto object-contain" width="384" height="384" />
+          <img src={imgOf(product)} srcset={srcsetOf(imgOf(product))} sizes="(max-width: 768px) 100vw, 448px" alt={productAlt(product)} class="max-h-96 w-auto object-contain" width="384" height="384" />
         )}
       </div>
 
       <div>
-        <h1 class="text-3xl md:text-4xl font-bold tracking-tight leading-tight">{productName(product)}</h1>
+        <h1 class="text-3xl md:text-4xl font-bold tracking-tight leading-tight">{productName(product)} in {displayCity(site)}</h1>
+        <p class="mt-3 text-sm opacity-70">Delivery in {displayCity(site) ?? 'the United States'}{displayCity(site) && site.state ? `, ${site.state}` : ''} — every bottle ships with its batch lab report available on request.</p>
         <p class="mt-4 text-lg opacity-70">{shortOf(product)}</p>
         <p class="mt-6 text-3xl font-bold">{fmt(priceOf(product))}</p>
         <div class="mt-6 flex gap-3 flex-wrap">
@@ -119,48 +212,34 @@ const jsonLd = siteUrl
           <a href="/shipping-returns/" class="btn-hard btn-hard--ghost btn-hard--lg">Shipping & Returns</a>
         </div>
         <div class="mt-6 space-y-1 text-sm opacity-60">
-          <p>✓ Shipping calculated at checkout · dispatches within 2 business days</p>
-          <p>✓ 14-day return window</p>
-          <p>✓ Third-party lab tested</p>
+          {checks.map((c) => <p>{c}</p>)}
         </div>
-        <p class="mt-6 text-sm leading-relaxed opacity-80">{siteIntro}</p>
+        <p class="mt-6 text-sm leading-relaxed opacity-80">{siteIntroText}</p>
       </div>
     </div>
 
     {descriptionHtml && (
       <article class="mt-14 max-w-3xl prose prose-sm">
-        <h2 class="text-2xl font-bold tracking-tight mb-4">Product Details</h2>
+        <h2 class="text-2xl font-bold tracking-tight mb-4">{catName} product details</h2>
         <Fragment set:html={descriptionHtml} />
       </article>
     )}
 
-    <article class="mt-10 max-w-3xl prose prose-sm">
-      <h2 class="text-2xl font-bold tracking-tight mb-4">{whoItFits.heading}</h2>
-      <p>{whoItFits.body}</p>
-    </article>
-
-    <div class="mt-10 max-w-3xl">
-      <h2 class="text-2xl font-bold tracking-tight mb-4">Questions buyers ask about this bottle</h2>
-      <div class="space-y-3">
-        {productFaq.map((f) => (
-          <details class="cool-faq bg-base-100 border border-base-content/15 p-4">
-            <summary class="flex items-center justify-between gap-4 font-display font-semibold text-sm">
-              {f.q}
-              <svg class="faq-chevron shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            </summary>
-            <div class="faq-body"><div><p class="pt-3 text-sm opacity-70">{f.a}</p></div></div>
-          </details>
+    {extraSections.length > 0 && (
+      <div class="mt-14 max-w-3xl">
+        {extraSections.map((s) => (
+          <div class="mt-10">
+            <h2 class="text-2xl font-bold tracking-tight">{s.h2}</h2>
+            {parasOf(s).map((pp) => <p class="mt-4 leading-relaxed opacity-80">{pp}</p>)}
+          </div>
         ))}
       </div>
-    </div>
-
-    {related.length > 0 && (
-      <div class="mt-16">
-        <h2 class="text-2xl font-bold tracking-tight mb-6">You may also like</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {related.map((p) => <ProductCard product={p} />)}
-        </div>
-      </div>
     )}
+
+    <div class="mt-10 max-w-3xl">
+      <h2 class="text-2xl font-bold tracking-tight">{catName} delivery in {displayCity(site)}</h2>
+      <p class="mt-4 leading-relaxed opacity-80">Orders from this page ship to {displayCity(site) ?? 'United States'} addresses on the published terms: postage computed at checkout, dispatch usually within 2 business days, tracked transit of 2 to 7 days, and the 14-day return window from the delivery date.</p>
+    </div>
   </section>
+  <FaqBlock items={prodFaqItems} heading={`Questions about this ${catName}`} />
 </BaseLayout>

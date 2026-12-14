@@ -1,7 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { locTitle, locDesc } from '../../lib/seo.js';
+import { locFaq, faqSchema } from '../../lib/faqbank.js';
+import { distLongAll } from '../../lib/ct-dist-long-all.js';
+import FaqBlock from '../../components/FaqBlock.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { site, products, categories, locations, nearbyCities, isCitySite, citySuffix, stateAbbr, catalogEnabled, locationSections, locStateAbbrOf } from '../../lib/data.js';
+import { site, products, locations, nearbyCities, isCitySite, catalogEnabled, locationSections, locStateAbbrOf, siteUrl, SITE_KEY } from '../../lib/data.js';
+import { locShell } from '../../lib/customtext.js';
+import { scrubText, scrubSections, crumbLabel, parasOf } from '../../lib/ct-phrases.js';
 
 // Локальний сайт: сусідні міста доставки; національний: штати + великі міста
 export function getStaticPaths() {
@@ -10,31 +16,91 @@ export function getStaticPaths() {
 }
 
 const { loc } = Astro.props;
-const cats = catalogEnabled ? categories() : [];
-const featured = catalogEnabled ? products.slice(0, 8) : [];
+const featured = catalogEnabled ? products : [];
 const others = (isCitySite ? nearbyCities : locations).filter((l) => l.slug !== loc.slug).slice(0, 12);
 const locAbbr = locStateAbbrOf(loc);
 const area = isCitySite ? `${loc.name}, ${locAbbr}` : 'the United States';
-const sections = locationSections(loc);
-const h1 = isCitySite ? `CBD Oil Delivery to ${loc.name}` : `Buy CBD Oil in ${loc.name}`;
-const intro = isCitySite
-  ? `${site.brand} ships its full catalog of third-party lab-tested hemp products to ${loc.name} — full spectrum and broad spectrum CBD oils, CBG and CBN oils. Tracked delivery from our ${area} service area, orders usually dispatched within 2 business days and backed by a 14-day return window.`
-  : `${loc.name} customers get ${site.brand}'s full catalog of third-party lab-tested hemp products — full spectrum and broad spectrum CBD oils, CBG and CBN oils — with Shipping calculated at checkout anywhere in the USA. Every order ships within 2 business days and is backed by a 14-day return window.`;
+const sections = scrubSections(locationSections(loc), SITE_KEY);
+const distSections = scrubSections(distLongAll[SITE_KEY]?.[loc.slug] || [], SITE_KEY);
+
+// audit5 item 4: прибрати повтори тем доставки/повернення на районній сторінці.
+// Тема секції визначається за h2+p; секція-дублікат теми (та сама сигнатура) відкидається.
+const topicOf = (s) => {
+  const t = `${s.h2 || ''} ${s.p || ''}`.toLowerCase();
+  return {
+    ship: /\b(postage|dispatch|transit|tracking|checkout|shipping)\b/.test(t),
+    ret: /\b(return|refund|store credit)\b/.test(t),
+  };
+};
+const sectionsDedup = (() => {
+  const seen = [];
+  return sections.filter((s) => {
+    const t = topicOf(s);
+    // відкидаємо лише ПОВТОРИ тем: другий розділ про повернення або другий
+    // розділ виключно про доставку. Географія/сусіди не мають тематичних
+    // маркерів і тому ніколи не відсікаються.
+    const dup = seen.some((x) => (t.ret && x.ret) || (t.ship && x.ship && !t.ret && !x.ret));
+    seen.push(t);
+    return !dup;
+  });
+})();
+const covered = sectionsDedup.reduce((acc, s) => { const t = topicOf(s); return { ship: acc.ship || t.ship, ret: acc.ret || t.ret }; }, { ship: false, ret: false });
+const shellShipCovered = covered.ship;
+const shellRetCovered = covered.ret;
+// Per-site unique shell prose (no shared boilerplate between network sites)
+const shellRaw = locShell[SITE_KEY] ?? locShell.default;
+const shellCtx = { abbr: locAbbr, isCity: isCitySite, brand: site.brand };
+// recheck7: scrub every shell field (ship/returns/cta included) so no shared
+// block lands identically on /locations/<slug>/ pages across the network.
+const shell = {
+  ...shellRaw,
+  h1: (loc, ctx) => scrubText(shellRaw.h1(loc, ctx), SITE_KEY),
+  h1extra: (loc, ctx) => scrubText(shellRaw.h1extra(loc, ctx), SITE_KEY),
+  intro: (loc, ctx) => scrubText(shellRaw.intro(loc, ctx), SITE_KEY),
+  desc: (loc, ctx) => scrubText(shellRaw.desc(loc, ctx), SITE_KEY),
+  shipH: (loc, ctx) => scrubText(shellRaw.shipH(loc, ctx), SITE_KEY),
+  ship: (loc, ctx) => scrubText(shellRaw.ship(loc, ctx), SITE_KEY),
+  retH: (loc, ctx) => scrubText(shellRaw.retH(loc, ctx), SITE_KEY),
+  returns: (loc, ctx) => scrubText(shellRaw.returns(loc, ctx), SITE_KEY),
+  ctaH: (loc, ctx) => scrubText(shellRaw.ctaH(loc, ctx), SITE_KEY),
+  cta: (loc, ctx) => scrubText(shellRaw.cta(loc, ctx), SITE_KEY),
+  ctaBtn: scrubText(shellRaw.ctaBtn, SITE_KEY),
+};
+const h1 = scrubText(shell.h1(loc, shellCtx), SITE_KEY);
+const faqItems = locFaq(loc.name, `${SITE_KEY}|${loc.slug}`);
+const h1extra = scrubText(shell.h1extra(loc, shellCtx), SITE_KEY);
+const intro = scrubText(shell.intro(loc, shellCtx), SITE_KEY);
+const metaDesc = locDesc(loc.name, site);
+const jsonLd = siteUrl
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+          { '@type': 'ListItem', position: 2, name: 'Delivery Areas', item: `${siteUrl}/locations/` },
+          { '@type': 'ListItem', position: 3, name: loc.name, item: `${siteUrl}/locations/${loc.slug}/` },
+        ],
+      },
+    ]
+  : [];
 ---
 
 <BaseLayout
-  title={`${h1} — ${site.brand}`}
-  description={`Lab-tested CBD, CBG and CBN oils delivered to ${loc.name}. Shipping calculated at checkout, dispatch within 2 business days, 14-day return window.`}
+  title={locTitle(h1)}
+  description={metaDesc}
+  jsonLd={[...jsonLd, faqSchema(faqItems)]}
 >
   <section class="bg-gradient-to-b from-primary/10 to-base-100">
     <div class="max-w-6xl mx-auto px-4 py-16">
       <div class="breadcrumbs text-sm opacity-60">
         <ul>
-          <li><a href="/">{site.brand}</a></li>
-          <li><a href="/locations/">Delivery Areas</a></li>
+          <li><a href="/">{crumbLabel(SITE_KEY, 'crumbHome')}</a></li>
+          <li><a href="/locations/">{crumbLabel(SITE_KEY, 'crumbAreas')}</a></li>
         </ul>
       </div>
       <h1 class="mt-4 text-4xl md:text-5xl font-bold tracking-tight">{h1}</h1>
+      <p class="mt-2 text-xl opacity-60">{h1extra}</p>
       <p class="mt-4 text-lg opacity-70">{intro}</p>
       <div class="mt-6 flex gap-3 flex-wrap">
         <a href="/products/" class="btn-hard">Shop All Products</a>
@@ -43,29 +109,24 @@ const intro = isCitySite
     </div>
   </section>
 
-  {featured.length > 0 && (
-    <section class="max-w-6xl mx-auto px-4 py-12">
-      <h2 class="text-2xl font-bold tracking-tight">Popular in {loc.name}</h2>
-      <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {featured.map((p) => <ProductCard product={p} />)}
-      </div>
-    </section>
-  )}
-
   <section class="max-w-6xl mx-auto px-4 pb-12">
-    <h2 class="text-2xl font-bold tracking-tight">Shop by Category in {loc.name}</h2>
-    <div class="mt-4 flex flex-wrap gap-2">
-      {cats.map((c) => (
-        <a href={`/${c.slug}/`} class="btn-hard btn-hard--ghost btn-hard--sm">{c.title}</a>
-      ))}
-    </div>
-
-    {sections.length > 0 && (
+    {distSections.length > 0 && (
       <div class="mt-14">
-        {sections.map((s) => (
+        {distSections.map((s) => (
+          <div class="mt-10 w-full">
+            <h2 class="text-2xl font-bold tracking-tight">{s.h2}</h2>
+            {parasOf(s).map((pp) => <p class="mt-4 leading-relaxed opacity-80">{pp}</p>)}
+          </div>
+        ))}
+      </div>
+    )}
+
+    {sectionsDedup.length > 0 && (
+      <div class="mt-14">
+        {sectionsDedup.map((s) => (
           <div class="mt-10">
             <h2 class="text-2xl font-bold tracking-tight">{s.h2}</h2>
-            {s.p && <p class="mt-4 leading-relaxed opacity-80">{s.p}</p>}
+            {parasOf(s).map((pp) => <p class="mt-4 leading-relaxed opacity-80">{pp}</p>)}
             {s.list && (
               <ul class="mt-4 space-y-2 opacity-80">
                 {s.list.map((item) => <li class="flex gap-2"><span class="text-secondary">▪</span>{item}</li>)}
@@ -106,15 +167,51 @@ const intro = isCitySite
     )}
   </section>
 
-  <section class="bg-base-200/50">
-    <div class="max-w-6xl mx-auto px-4 py-12">
-      <h2 class="text-xl font-bold">Also delivering to</h2>
-      <div class="mt-4 flex flex-wrap gap-2">
-        {others.map((l) => (
-          <a href={`/locations/${l.slug}/`} class="link link-hover text-sm opacity-70">{l.name}</a>
-        ))}
-        <a href="/locations/" class="link link-primary text-sm inline-block py-1">All locations →</a>
+  {catalogEnabled && featured.length > 0 && (
+    <section class="max-w-6xl mx-auto px-4 pb-12">
+      <h2 class="text-2xl font-bold tracking-tight">The full catalog delivered to {loc.name}</h2>
+      <p class="mt-3 leading-relaxed opacity-70">All eight 9,000mg oils ship to {area} on the terms above. Prices are the same as everywhere on this site, printed to the cent on each card.</p>
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {featured.map((p) => (<ProductCard product={p} />))}
+      </div>
+    </section>
+  )}
+
+  <section class="max-w-6xl mx-auto px-4 pb-16">
+    {!shellShipCovered && (
+      <div class="mt-14">
+        <h2 class="text-2xl font-bold tracking-tight">{shell.shipH(loc, shellCtx)}</h2>
+        <p class="mt-4 leading-relaxed opacity-80">{shell.ship(loc, shellCtx)}</p>
+      </div>
+    )}
+    {!shellRetCovered && (
+      <div class="mt-10">
+        <h2 class="text-2xl font-bold tracking-tight">{shell.retH(loc, shellCtx)}</h2>
+        <p class="mt-4 leading-relaxed opacity-80">{shell.returns(loc, shellCtx)}</p>
+      </div>
+    )}
+    <div class="mt-12 border border-base-300 p-6">
+      <h2 class="text-2xl font-bold tracking-tight">{shell.ctaH(loc, shellCtx)}</h2>
+      <p class="mt-4 leading-relaxed opacity-80">{shell.cta(loc, shellCtx)}</p>
+      <div class="mt-6">
+        <a href="/products/" class="btn-hard">{shell.ctaBtn}</a>
       </div>
     </div>
   </section>
+
+  <section class="max-w-6xl mx-auto px-4 py-10">
+    <h2 class="text-2xl font-bold tracking-tight">Delivery areas near {loc.name}</h2>
+    <p class="mt-4 leading-relaxed opacity-80">From {loc.name}, the same catalog also reaches
+      {others.slice(0, 2).map((o, i) => (
+        <>
+          {i > 0 && ' and '}
+          <a class="text-primary underline" href={`/locations/${o.slug}/`}>{o.name}</a>
+        </>
+      ))}; the full list is under <a class="text-primary underline" href="/locations/">Delivery Areas</a>. The oils themselves are on the category pages:
+      <a class="text-primary underline" href="/full-spectrum-cbd-oil/">full spectrum</a>,
+      <a class="text-primary underline" href="/broad-spectrum-cbd-oil/">broad spectrum</a>,
+      <a class="text-primary underline" href="/cbg-oil/">CBG</a> and
+      <a class="text-primary underline" href="/cbn-oil/">CBN</a>.</p>
+  </section>
+  <FaqBlock items={faqItems} heading={`Questions about delivery to ${loc.name}`} />
 </BaseLayout>

@@ -1,8 +1,14 @@
 ---
-import { site, catalogEnabled, locations, nearbyCities, isCitySite, citySuffix } from '../lib/data.js';
+import { site, catalogEnabled, locations, nearbyCities, isCitySite, citySuffix, SITE_KEY, supportEmail } from '../lib/data.js';
+import { siteNav } from '../lib/sitecontent.js';
+import { phraseFor } from '../lib/ct-phrases.js';
 const { brand } = site;
+// Per-site FDA legal line (recheck6): unique wording per site, fallback to site.yaml legal.
+const legalLine = phraseFor(SITE_KEY, 'fdaShort') || site.legal;
+const nav = siteNav();
 const year = new Date().getFullYear();
 const topLocations = (isCitySite ? nearbyCities : locations).slice(0, 6);
+const email = supportEmail();
 ---
 
 <footer class="bg-neutral text-neutral-content">
@@ -13,37 +19,33 @@ const topLocations = (isCitySite ? nearbyCities : locations).slice(0, 6);
       {site.city && (
         <p class="mt-2 text-sm opacity-80">Serving {site.city}{site.state_abbr ? `, ${site.state_abbr}` : ''} and nearby areas · <a class="underline hover:opacity-100" href="/locations/">all delivery locations</a></p>
       )}
-      <p class="mt-4 text-xs opacity-40 max-w-md">{site.legal}</p>
+      <p class="mt-2 flex flex-wrap items-center gap-x-4 text-sm opacity-80">
+        <a class="underline hover:opacity-100" href={`mailto:${email}`}>{email}</a>
+        <a class="underline hover:opacity-100" href="/shipping-returns/">Shipping &amp; Returns</a>
+      </p>
+      <p class="mt-4 text-xs opacity-40 max-w-md">{legalLine}</p>
     </div>
     <nav>
-      <h3 class="text-xs font-bold uppercase tracking-[0.2em] opacity-90">Shop</h3>
+      <h2 class="text-xs font-bold uppercase tracking-[0.2em] opacity-90">{nav.shopHead}</h2>
       {catalogEnabled && (
         <ul class="text-sm space-y-2 opacity-60 mt-3">
-          <li><a class="inline-block py-1 hover:underline" href="/products/">All Products</a></li>
-          <li><a class="inline-block py-1 hover:underline" href="/full-spectrum-cbd-oil/">Full Spectrum CBD</a></li>
-          <li><a class="inline-block py-1 hover:underline" href="/broad-spectrum-cbd-oil/">Broad Spectrum CBD</a></li>
-          <li><a class="inline-block py-1 hover:underline" href="/cbg-oil/">CBG Oil</a></li>
-          <li><a class="inline-block py-1 hover:underline" href="/cbn-oil/">CBN Oil</a></li>
+          {nav.shopLinks.map((l) => <li><a class="inline-flex min-h-11 items-center py-1 hover:underline" href={l.href}>{l.label}</a></li>)}
         </ul>
       )}
     </nav>
     <nav>
-      <h3 class="text-xs font-bold uppercase tracking-[0.2em] opacity-90">Company</h3>
+      <h2 class="text-xs font-bold uppercase tracking-[0.2em] opacity-90">{nav.compHead}</h2>
       <ul class="text-sm space-y-2 opacity-60 mt-3">
-        <li><a class="inline-block py-1 hover:underline" href="/about/">About Us</a></li>
-        <li><a class="inline-block py-1 hover:underline" href="/faq/">FAQ</a></li>
-        <li><a class="inline-block py-1 hover:underline" href="/shipping-returns/">Shipping & Returns</a></li>
-        <li><a class="inline-block py-1 hover:underline" href="/privacy/">Privacy Policy</a></li>
-        <li><a class="inline-block py-1 hover:underline" href="/terms/">Terms of Service</a></li>
+        {nav.compLinks.map((l) => <li><a class="inline-flex min-h-11 items-center py-1 hover:underline" href={l.href}>{l.label}</a></li>)}
       </ul>
     </nav>
     <nav>
-      <h3 class="text-xs font-bold uppercase tracking-[0.2em] opacity-90">{isCitySite ? 'Delivery Area' : 'Locations'}</h3>
+      <h2 class="text-xs font-bold uppercase tracking-[0.2em] opacity-90">{isCitySite ? nav.locHead : 'Locations'}</h2>
       <ul class="text-sm space-y-2 opacity-60 mt-3">
         {topLocations.map((l) => (
-          <li><a class="inline-block py-1 hover:underline" href={`/locations/${l.slug}/`}>{l.name}</a></li>
+          <li><a class="inline-flex min-h-11 items-center py-1 hover:underline" href={`/locations/${l.slug}/`}>{l.name}</a></li>
         ))}
-        <li><a class="text-secondary underline inline-block py-1" href="/locations/">All locations →</a></li>
+        <li><a class="text-secondary underline inline-flex min-h-11 items-center py-1" href="/locations/">All locations →</a></li>
       </ul>
     </nav>
   </div>
