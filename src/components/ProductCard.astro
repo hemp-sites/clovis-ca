@@ -1,5 +1,5 @@
 ---
-import { imgOf, fmt, priceOf, productName, productSpecs, shortOf, srcsetOf } from '../lib/data.js';
+import { imgOf, fmt, priceOf, productName, productSpecs, shortOf, srcsetOf , productAlt } from '../lib/data.js';
 const { product } = Astro.props;
 const specs = productSpecs(product);
 ---
@@ -15,7 +15,7 @@ const specs = productSpecs(product);
         srcset={srcsetOf(imgOf(product))}
         sizes="(max-width: 640px) 50vw, 300px"
 
-        alt={productName(product)}
+        alt={productAlt(product)}
         class="max-h-full w-auto object-contain transition-transform duration-500 group-hover:scale-110"
         loading="lazy"
         width="300"

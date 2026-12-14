@@ -1,28 +1,70 @@
 ---
+import fs from 'node:fs';
 import '../styles/global.css';
 import '../styles/themes.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import { site, siteUrl, themeName, themeVars } from '../lib/data.js';
+import { site, siteUrl, themeName, themeVars, layoutName, LAYOUT_DARK, fontFamilies, SITE_KEY } from '../lib/data.js';
 
 interface Props {
   title: string;
   description?: string;
   ogImage?: string | null;
+  ogImageAlt?: string;
   ogType?: string;
   jsonLd?: object[];
+  noindex?: boolean;
 }
 
-const { title, description = 'Premium CBD products', ogImage = null, ogType = 'website', jsonLd = [] } = Astro.props;
-// S16: description 90-155 символів
-const desc = description.length > 155 ? description.slice(0, 152).replace(/\s+\S*$/, '') + '…' : description;
+const { title, description = 'Premium CBD products', ogImage = null, ogImageAlt, ogType = 'website', jsonLd = [], noindex = false } = Astro.props;
+// audit9: description 150-250, complete phrases, no truncation
+const desc = description;
+
+// favicon: пер-сайтова іконка, якщо її немає в public/ — загальний /favicon.svg
+const favicon = fs.existsSync(`public/favicon-${SITE_KEY}.svg`) ? `/favicon-${SITE_KEY}.svg` : '/favicon.svg';
 
 // Канонічний URL: /.../index.html -> /.../
+// noindex-сторінки (404) не отримують canonical взагалі.
 const path = Astro.url.pathname.replace(/index\.html$/, '');
-const canonical = siteUrl ? `${siteUrl}${path.endsWith('/') ? path : path + '/'}` : null;
+const canonical = !noindex && siteUrl ? `${siteUrl}${path.endsWith('/') ? path : path + '/'}` : null;
 const ogImg = ogImage ?? (siteUrl ? `${siteUrl}/og-default.png` : null);
+const ogAlt = ogImageAlt ?? title;
+// og:type=product не входить у базову OGP-схему — продукт описує JSON-LD Product,
+// а для OG лишається website (виправлено на сторінці товару).
+const ogLocale = (site.geo || 'us').toLowerCase() === 'au' ? 'en_AU' : 'en_US';
 
-// JSON-LD за замовчуванням: Organization + WebSite
+// Розміри OG-картинки читаємо з самого файлу (PNG/WebP/JPEG), а не вигадуємо.
+const imageSize = (url) => {
+  if (!url || !siteUrl || !url.startsWith(siteUrl)) return null;
+  try {
+    const b = fs.readFileSync(`public${url.slice(siteUrl.length)}`);
+    if (b.toString('ascii', 1, 4) === 'PNG') return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+      const fmt = b.toString('ascii', 12, 16);
+      if (fmt === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+      if (fmt === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+      if (fmt === 'VP8L') { const bits = b.readUInt32LE(21); return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 }; }
+    }
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      let i = 2;
+      while (i < b.length - 9) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const marker = b[i + 1];
+        if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; }
+        const len = b.readUInt16BE(i + 2);
+        if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+          return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+        }
+        i += 2 + len;
+      }
+    }
+  } catch {}
+  return null;
+};
+const ogSize = imageSize(ogImg);
+
+// JSON-LD за замовчуванням: Organization (+ Store для міського сайту) + WebSite
+const areaNames = [site.city, ...((site.nearby_cities || []).slice(0, 10).map((n) => n.name))].filter(Boolean);
 const baseLd = siteUrl
   ? [
       {
@@ -30,8 +72,27 @@ const baseLd = siteUrl
         '@type': 'Organization',
         name: site.brand,
         url: siteUrl,
+        logo: `${siteUrl}${favicon}`,
         description,
+        ...(areaNames.length ? { areaServed: areaNames.map((nm) => ({ '@type': 'City', name: nm })) } : {}),
       },
+      ...(site.city
+        ? [
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Store',
+              name: site.brand,
+              url: siteUrl,
+              ...(ogImg ? { image: ogImg } : {}),
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: site.city,
+                ...(site.state || site.state_abbr ? { addressRegion: site.state || site.state_abbr } : {}),
+                addressCountry: (site.geo || 'us').toUpperCase(),
+              },
+            },
+          ]
+        : []),
       {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
@@ -44,42 +105,62 @@ const allLd = [...baseLd, ...jsonLd];
 ---
 
 <!doctype html>
-<html lang="en" data-theme={themeName} style={themeVars() || undefined}>
+<html lang="en" data-theme={themeName} class={LAYOUT_DARK.has(layoutName) ? `lv-page-${layoutName}` : undefined} style={themeVars() || undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
     {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.brand} />
+    <meta property="og:locale" content={ogLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={desc} />
     {ogImg && <meta property="og:image" content={ogImg} />}
+    {ogImg && <meta property="og:image:alt" content={ogAlt} />}
+    {ogSize && <meta property="og:image:width" content={String(ogSize.w)} />}
+    {ogSize && <meta property="og:image:height" content={String(ogSize.h)} />}
     <meta name="twitter:card" content={ogImg ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={desc} />
     {ogImg && <meta name="twitter:image" content={ogImg} />}
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={favicon} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Work+Sans:wght@500;600;700&family=Sora:wght@600;700&family=Zilla+Slab:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href={`https://fonts.googleapis.com/css2?family=${fontFamilies()}&display=swap`} rel="stylesheet" />
     <title>{title}</title>
     {allLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
-    {/* Пер-сайтова палітра: theme.primary / theme.secondary з site.yaml */}
+    {/* Пер-сайтова палітра: theme.primary / theme.secondary / theme.vars з site.yaml.
+        theme.vars — довільні CSS-змінні макетів (напр. --r-accent: '#b03052'). */}
     {site.theme?.primary && (
       <style
         is:inline
-        set:html={`:root{--color-primary:${site.theme.primary};${
+        set:html={`:root{--color-primary:${site.theme.primary};${(
           site.theme.secondary ? `--color-secondary:${site.theme.secondary};` : ''
-        }}`}
+        )}${Object.entries(site.theme?.vars ?? {})
+          .map(([k, v]) => `${k}:${v};`)
+          .join('')}}`}
+      />
+    )}
+    {!site.theme?.primary && site.theme?.vars && Object.keys(site.theme.vars).length > 0 && (
+      <style
+        is:inline
+        set:html={`:root{${Object.entries(site.theme.vars)
+          .map(([k, v]) => `${k}:${v};`)
+          .join('')}}`}
       />
     )}
   </head>
-  <body class="min-h-screen bg-base-100 text-base-content flex flex-col antialiased">
+  <body class={`min-h-screen bg-base-100 text-base-content flex flex-col antialiased lv-page-${layoutName}`}>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:border-2 focus:border-primary focus:bg-base-100 focus:px-4 focus:py-2 focus:text-base-content"
+    >Skip to content</a>
+    <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
     <Navbar />
-    <main class="flex-1">
+    <main id="main-content" class="flex-1">
       <slot />
     </main>
     <Footer />

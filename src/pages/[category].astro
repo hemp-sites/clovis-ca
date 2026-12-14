@@ -1,7 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { site, categories, catalogEnabled, citySuffix, siteUrl, productName, categorySections } from '../lib/data.js';
+import { site, categories, catalogEnabled, siteUrl, productName, categorySections, fmt, priceOf } from '../lib/data.js';
+import { categoryExtra } from '../lib/sitecontent.js';
+import { catH1, catTitle, catDesc, displayCity } from '../lib/seo.js';
+import { catFaq, faqSchema } from '../lib/faqbank.js';
+import FaqBlock from '../components/FaqBlock.astro';
+import { nearbyCities } from '../lib/data.js';
+import { scrubSections, parasOf } from '../lib/ct-phrases.js';
+import { SITE_KEY } from '../lib/data.js';
+
+// audit10: лінки на райони не повинні дублювати назву міста в абзаці
+const cityTok = (site.city || '').split(' ')[0].toLowerCase();
+const nearbyListed = (nearbyCities || []).filter((n) => !((n.name || '').toLowerCase().includes(cityTok))).slice(0, 3);
 
 // Динамічний маршрут верхнього рівня: /full-spectrum-cbd-oil/, /cbg-oil/ тощо.
 // Статичні сторінки (about, faq...) мають пріоритет над [category], конфліктів немає.
@@ -11,7 +22,9 @@ export function getStaticPaths() {
 }
 
 const { cat } = Astro.props;
-const h1 = citySuffix ? `${cat.title} in ${citySuffix}` : cat.title;
+// H1: "CBG Oil in Omaha" — категорія + місто, без дублювання з брендом (у бренді вже є місто).
+const h1 = catH1(cat, site);
+const metaTitle = catTitle(cat, site);
 const jsonLd = siteUrl
   ? [
       {
@@ -36,10 +49,21 @@ const jsonLd = siteUrl
       },
     ]
   : [];
-const sections = categorySections(cat.slug);
+const sections = scrubSections(categorySections(cat.slug), SITE_KEY);
+const extraSections = scrubSections(categoryExtra(cat, site), SITE_KEY);
+const catKey = { 'full-spectrum-cbd-oil': 'full', 'broad-spectrum-cbd-oil': 'broad', 'cbg-oil': 'cbg', 'cbn-oil': 'cbn' }[cat.slug] || 'full';
+const catPrices = (cat.products || [])
+  .map((pr) => {
+    const v = priceOf(pr);
+    return v === null || v === undefined ? NaN : Number(v);
+  })
+  .filter((n) => !isNaN(n))
+  .sort((a, b) => a - b);
+const catPriceRange = catPrices.length ? `$${catPrices[0].toFixed(2)} to $${catPrices[catPrices.length - 1].toFixed(2)}` : '';
+const faqItems = catFaq(catKey, cat.title, site.city || 'the United States', catPriceRange, `${SITE_KEY}|${cat.slug}`);
 ---
 
-<BaseLayout title={`${h1} — ${site.brand}`} description={citySuffix ? `${cat.blurb} Delivered to ${citySuffix}.` : cat.blurb} jsonLd={jsonLd}>
+<BaseLayout title={metaTitle} description={catDesc(cat, site)} jsonLd={[...jsonLd, faqSchema(faqItems)]}>
   <section class="max-w-6xl mx-auto px-4 py-12">
     <div class="breadcrumbs text-sm opacity-60">
       <ul>
@@ -49,19 +73,59 @@ const sections = categorySections(cat.slug);
     </div>
     <h1 class="mt-4 text-4xl font-bold tracking-tight">{h1}</h1>
     <p class="mt-3 opacity-70">{cat.blurb}</p>
-    {site.intro && <p class="mt-4 leading-relaxed opacity-80 max-w-3xl">{site.intro}</p>}
+    
     <p class="mt-2 text-sm opacity-50">{cat.products.length} products</p>
 
-    <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <h2 class="mt-10 text-2xl font-bold tracking-tight">The {cat.title} bottles for {displayCity(site) ?? 'the United States'}</h2>
+
+    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
       {cat.products.map((p) => <ProductCard product={p} />)}
     </div>
+
+    <h2 class="mt-12 text-2xl font-bold tracking-tight">Side by side: the {cat.title} bottles</h2>
+    <div class="mt-4 overflow-x-auto border border-base-300">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="bg-primary/10 text-left">
+            <th class="px-3 py-2 font-semibold border-b border-base-300 whitespace-nowrap">Bottle</th>
+            <th class="px-3 py-2 font-semibold border-b border-base-300 whitespace-nowrap">Format</th>
+            <th class="px-3 py-2 font-semibold border-b border-base-300 whitespace-nowrap text-right">Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cat.products.map((p) => (
+            <tr class="border-b border-base-300 last:border-b-0 align-top">
+              <td class="px-3 py-2 opacity-80">{productName(p)}</td>
+              <td class="px-3 py-2 opacity-80">{/liposomal/i.test(`${p.name} ${p.id}`) ? 'Liposomal 60ml · 150mg/ml' : 'MCT 30ml · 300mg/ml'}</td>
+              <td class="px-3 py-2 opacity-80 text-right font-semibold">{fmt(priceOf(p)) ?? 'see product page'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {extraSections.length > 0 && (
+      <div class="mt-14">
+        {extraSections.map((s) => (
+          <div class="mt-10 w-full">
+            <h2 class="text-2xl font-bold tracking-tight">{s.h2}</h2>
+            {parasOf(s).map((pp) => <p class="mt-4 leading-relaxed opacity-80">{pp}</p>)}
+            {s.list && (
+              <ul class="mt-4 space-y-2 opacity-80">
+                {s.list.map((item) => <li class="flex gap-2"><span class="text-primary">▪</span>{item}</li>)}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+    )}
 
     {sections.length > 0 && (
       <div class="mt-16">
         {sections.map((s) => (
           <div class="mt-10">
             <h2 class="text-2xl font-bold tracking-tight">{s.h2}</h2>
-            {s.p && <p class="mt-4 leading-relaxed opacity-80">{s.p}</p>}
+            {parasOf(s).map((pp) => <p class="mt-4 leading-relaxed opacity-80">{pp}</p>)}
             {s.list && (
               <ul class="mt-4 space-y-2 opacity-80">
                 {s.list.map((item) => <li class="flex gap-2"><span class="text-primary">▪</span>{item}</li>)}
@@ -101,8 +165,17 @@ const sections = categorySections(cat.slug);
       </div>
     )}
 
+    <p class="mt-12 leading-relaxed opacity-80">Delivery covers {displayCity(site) ?? 'the United States'} and the nearby communities on the
+      {nearbyListed.map((n, i) => (
+        <>
+          {i > 0 && ', '}
+          <a class="text-primary underline" href={`/locations/${n.slug}/`}>{n.name}</a>
+        </>
+      ))} pages — the full list is under Delivery Areas.</p>
+
     <div class="mt-12">
       <a href="/products/" class="btn-hard btn-hard--ghost btn-hard--sm">← Browse all products</a>
     </div>
   </section>
+  <FaqBlock items={faqItems} heading={`${cat.title} questions`} />
 </BaseLayout>

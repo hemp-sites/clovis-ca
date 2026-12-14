@@ -1,44 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site, SITE_KEY } from '../lib/data.js';
+import { displayCity, cityLabel } from '../lib/seo.js';
+import { serviceFor } from '../lib/ct-service.js';
+import { scrubText } from '../lib/ct-phrases.js';
+
+const svc = serviceFor(SITE_KEY);
+// recheck7: scrub every privacy paragraph so no canonical clause is shared across sites
+const privacy = svc.privacy.map((p) => scrubText(p, SITE_KEY));
+// Конкретна дата останньої зміни цієї сторінки за git log, а не рік.
+const updated = '2026-12-14';
 ---
 
-<BaseLayout title={`Privacy Policy — ${site.brand}`} description="How we collect, use and protect your personal information: order data, analytics, cookies and your rights under US privacy law.">
+<BaseLayout title={`Privacy policy — ${site.brand}, CBD oil delivery in ${cityLabel(site)}`} description={`How ${site.brand} collects, uses and protects personal information: order data for CBD oil delivery, analytics, cookies and your rights under US privacy law.`}>
   <article class="max-w-3xl mx-auto px-4 py-14 leading-relaxed opacity-80">
-    <h1 class="text-4xl font-bold tracking-tight text-base-content">Privacy Policy</h1>
-    <p class="mt-2 text-sm">Last updated: {new Date().getFullYear()}</p>
+    <h1 class="text-4xl font-bold tracking-tight text-base-content">Privacy policy for the {displayCity(site) ?? 'United States'} store</h1>
+    <p class="mt-2 text-sm">Last updated: {updated}</p>
 
     <div class="mt-8 space-y-6">
-      <section>
-        <h2 class="text-xl font-bold text-base-content">Information We Collect</h2>
-        {SITE_KEY === 'sacramento' ? (
-          <p class="mt-2">We collect what a documentation-first shop needs: the details you give us directly (name, email address, message content), plus standard technical data — IP address, browser type, pages visited — that analytics tools record automatically. Nothing more is gathered, because nothing more is needed to publish batch certificates and prices.</p>
-        ) : SITE_KEY === 'clovis' ? (
-          <p class="mt-2">We keep it simple: what you type to us yourself (name, email, your message) and the standard technical stuff any website sees — IP address, browser type, which pages you visited. That's the whole list.</p>
-        ) : (
-          <p class="mt-2">We collect information you provide directly (such as your name, email address and message content when you contact us), as well as standard technical data collected automatically, including IP address, browser type and pages visited.</p>
-        )}
-      </section>
-      <section>
-        <h2 class="text-xl font-bold text-base-content">How We Use Information</h2>
-        <p class="mt-2">We use collected information to operate and improve the site, respond to inquiries, analyze traffic, and comply with legal obligations. We do not sell your personal information.</p>
-      </section>
-      <section>
-        <h2 class="text-xl font-bold text-base-content">Cookies & Analytics</h2>
-        <p class="mt-2">This site may use cookies and third-party analytics services to understand usage patterns. You can disable cookies in your browser settings; the site will continue to function.</p>
-      </section>
-      <section>
-        <h2 class="text-xl font-bold text-base-content">Third-Party Links</h2>
-        <p class="mt-2">Our site links to third-party stores where purchases are completed. We are not responsible for the privacy practices of those websites; please review their policies before providing personal or payment information.</p>
-      </section>
-      <section>
-        <h2 class="text-xl font-bold text-base-content">Your Rights</h2>
-        <p class="mt-2">Depending on your jurisdiction, you may have the right to access, correct or delete personal data we hold about you. Contact us to exercise these rights.</p>
-      </section>
-      <section>
-        <h2 class="text-xl font-bold text-base-content">Contact</h2>
-        <p class="mt-2">For privacy questions regarding {site.brand}, reach out through the contact information listed on our Shipping & Returns page.</p>
-      </section>
+      {privacy.map((p) => <p>{p}</p>)}
     </div>
   </article>
 </BaseLayout>

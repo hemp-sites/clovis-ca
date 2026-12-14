@@ -1,15 +1,19 @@
-import { products, categories, locations, nearbyCities, isCitySite, siteUrl } from '../lib/data.js';
+import { products, categories, locations, nearbyCities, isCitySite, siteUrl, catalogEnabled } from '../lib/data.js';
 
 const staticPaths = ['/', '/products/', '/about/', '/faq/', '/shipping-returns/', '/privacy/', '/terms/', '/locations/'];
-const categoryPaths = categories().map((c) => `/${c.slug}/`);
-const productPaths = products.map((p) => `/products/${p.id}/`);
+// Категорії та товари існують лише коли каталог увімкнений (catalog: false у site.yaml).
+const categoryPaths = catalogEnabled ? categories().map((c) => `/${c.slug}/`) : [];
+const productPaths = catalogEnabled ? products.map((p) => `/products/${p.id}/`) : [];
 const locationPaths = (isCitySite ? nearbyCities : locations).map((l) => `/locations/${l.slug}/`);
+
+// lastmod: дата збірки (можна перевизначити BUILD_DATE=YYYY-MM-DD).
+const lastmod = process.env.BUILD_DATE || new Date().toISOString().slice(0, 10);
 
 const all = [...staticPaths, ...categoryPaths, ...productPaths, ...locationPaths];
 const urls = all
   .map((p) => {
     const loc = `${siteUrl}${p}`;
-    return `  <url><loc>${loc}</loc><changefreq>weekly</changefreq><priority>${p === '/' ? '1.0' : '0.7'}</priority></url>`;
+    return `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>${p === '/' ? '1.0' : '0.7'}</priority></url>`;
   })
   .join('\n');
 

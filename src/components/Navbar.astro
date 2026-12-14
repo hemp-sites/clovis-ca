@@ -1,40 +1,32 @@
 ---
 import { site, catalogEnabled, citySuffix } from '../lib/data.js';
+import { siteNav } from '../lib/sitecontent.js';
 const { brand } = site;
+const nav = siteNav();
 ---
 
 <header class="site-nav fixed inset-x-0 top-0 z-50 bg-base-100 border-b-2 border-transparent transition-all duration-300">
   <div class="shell flex h-16 items-center justify-between">
-    <a href="/" class="text-lg font-display font-bold tracking-tight" aria-label={brand}>
+    <a href="/" class="inline-flex min-h-11 items-center text-lg font-display font-bold tracking-tight" aria-label={brand}>
       {brand}
     </a>
 
     <nav class="hidden lg:flex items-center gap-6 text-sm" aria-label="Main">
-      <a class="hover:text-primary transition-colors" href="/products/">Shop All</a>
-      <a class="hover:text-primary transition-colors" href="/full-spectrum-cbd-oil/">Full Spectrum</a>
-      <a class="hover:text-primary transition-colors" href="/broad-spectrum-cbd-oil/">Broad Spectrum</a>
-      <a class="hover:text-primary transition-colors" href="/cbg-oil/">CBG</a>
-      <a class="hover:text-primary transition-colors" href="/cbn-oil/">CBN</a>
-      <a class="hover:text-primary transition-colors" href="/about/">About</a>
-      <a class="hover:text-primary transition-colors" href="/faq/">FAQ</a>
+      {nav.nav.map((l) => <a class="inline-flex min-h-11 items-center hover:text-primary transition-colors" href={l.href}>{l.label}</a>)}
     </nav>
 
     <div class="flex items-center gap-3">
       {catalogEnabled && (
-        <a href="/products/" class="hidden sm:inline-flex btn-hard !py-2 !px-4 !text-[0.75rem]">Shop Now</a>
+        <a href="/products/" class="hidden sm:inline-flex btn-hard !py-2 !px-4 !text-[0.75rem]">{nav.shopLabel === 'Shop All' ? 'Shop Now' : nav.shopLabel === 'All Products' ? 'View Products' : 'Browse'}</a>
       )}
       <details class="relative lg:hidden">
-        <summary class="p-2 cursor-pointer" aria-label="Menu">
+        <summary class="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center p-2" aria-label="Menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </summary>
         <div class="absolute right-0 top-full mt-2 w-56 bg-base-100 border-2 border-base-content shadow-[6px_6px_0_0_var(--color-primary)] p-2 text-sm">
-          <a class="block px-3 py-2 hover:bg-base-200" href="/products/">Shop All</a>
-          <a class="block px-3 py-2 hover:bg-base-200" href="/full-spectrum-cbd-oil/">Full Spectrum CBD</a>
-          <a class="block px-3 py-2 hover:bg-base-200" href="/broad-spectrum-cbd-oil/">Broad Spectrum CBD</a>
-          <a class="block px-3 py-2 hover:bg-base-200" href="/cbg-oil/">CBG Oil</a>
-          <a class="block px-3 py-2 hover:bg-base-200" href="/cbn-oil/">CBN Oil</a>
-          <a class="block px-3 py-2 hover:bg-base-200" href="/about/">About</a>
-          <a class="block px-3 py-2 hover:bg-base-200" href="/faq/">FAQ</a>
+          {nav.mobile.map((l) => <a class="flex min-h-11 items-center px-3 py-2 hover:bg-base-200" href={l.href}>{l.label}</a>)}
+          <a class="flex min-h-11 items-center px-3 py-2 hover:bg-base-200" href="/locations/">{nav.locHead}</a>
+          <a class="flex min-h-11 items-center px-3 py-2 hover:bg-base-200" href="/shipping-returns/">Shipping &amp; Returns</a>
         </div>
       </details>
     </div>
@@ -49,3 +41,19 @@ const { brand } = site;
     box-shadow: 0 4px 0 0 color-mix(in oklch, var(--color-primary) 20%, transparent);
   }
 </style>
+
+<script>
+  // Мобільне меню: закрити по кліку поза ним і по Escape
+  const menu = document.querySelector('header.site-nav details');
+  if (menu) {
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target)) menu.open = false;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+  }
+</script>

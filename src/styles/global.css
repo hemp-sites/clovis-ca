@@ -18,6 +18,7 @@
   --color-primary: oklch(40% 0.095 152);         /* глибокий зелений */
   --color-primary-content: oklch(98% 0.01 120);
   --color-secondary: oklch(76% 0.11 85);         /* золото */
+  --color-secondary-ink: oklch(54.5% 0.11 85);   /* для тексту на світлому тлі */
   --color-secondary-content: oklch(25% 0.03 85);
   --color-accent: oklch(52% 0.1 150);
   --color-accent-content: oklch(98% 0.01 150);
@@ -66,7 +67,9 @@ main {
 }
 
 /* ============================================================
-   BUTTONS — єдина система. Усе прямокутне, радіус 0 завжди.
+   BUTTONS — єдина система. Радіус береться з токена теми
+   --radius-field (у темі hemp він 0, у м'яких темах themes.css > 0),
+   тож «прямокутне» — це дефолт hemp, а не жорстко зашитий нуль.
    .btn-hard          — основна (залита зеленим, зсунута тінь)
    .btn-hard--ghost   — контурна на прозорому
    .btn-hard--gold    — золота (акцентна дія)
@@ -84,6 +87,7 @@ main {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
+  min-height: 2.75rem; /* тач-таргет 44px */
   padding: 0.8rem 1.6rem;
   font-size: 0.8rem;
   font-weight: 700;
@@ -124,6 +128,7 @@ main {
 .chip {
   display: inline-flex;
   align-items: center;
+  min-height: 2.75rem; /* тач-таргет 44px */
   padding: 0.45rem 0.9rem;
   font-size: 0.75rem;
   font-weight: 700;
@@ -193,6 +198,11 @@ main {
   transition-delay: var(--reveal-delay, 0ms);
 }
 .reveal.is-visible { opacity: 1; transform: none; }
+/* Без JS reveal-елементи лишаються видимими: <noscript>-фолбек у BaseLayout
+   плюс ця гілка для браузерів з підтримкою media (scripting) */
+@media (scripting: none) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(28px); }
@@ -213,6 +223,8 @@ main {
   width: max-content;
   animation: marquee 28s linear infinite;
 }
+/* Кнопка паузи стрічки (WCAG 2.2.2) */
+.marquee-track.is-paused { animation-play-state: paused; }
 
 /* Підкреслення-вилка під заголовками */
 .title-underline {
@@ -246,6 +258,13 @@ details.cool-faq[open] .faq-chevron { transform: rotate(180deg); }
   .rise { opacity: 1; animation: none; }
   .marquee-track { animation: none; }
   html { scroll-behavior: auto; }
+  /* shine-анімація градієнтного h1 (HomeReserve) та будь-який рух:
+     лишаємо тільки кінцевий кадр */
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ============================================================
@@ -254,7 +273,124 @@ details.cool-faq[open] .faq-chevron { transform: rotate(180deg); }
 /* Контраст >= 4.5:1 на світлому (крем) і темному (футер) тлі */
 .opacity-40, .opacity-50, .opacity-60, .opacity-70 { opacity: 0.78; }
 
-/* Тап-зони >= 24px: ланцюжок навігації, питання FAQ */
+/* Тап-зони: ланцюжок навігації >= 24px, питання FAQ >= 44px */
 .breadcrumbs a { display: inline-block; padding: 3px 2px; }
 .breadcrumbs ul { flex-wrap: wrap; }
-details.cool-faq summary { padding-block: 3px; min-height: 24px; }
+details.cool-faq summary { padding-block: 10px; min-height: 44px; }
+
+/* --- Layout-пресети головної (design-lab v1..v7): адаптація Navbar/Footer --- */
+.lv-page-night, .lv-page-market {
+  --color-base-100: #10161d; --color-base-content: #e9e6dc;
+  --color-neutral: #0b1016; --color-neutral-content: #a8a89b;
+}
+/* base-200/300 — поверхні (бейджі, чіпси, сабфони): світлі теми лишають
+   дефолтні світлі значення, на темних макетах інакше текст невидимий */
+/* primary/secondary — акценти (категорії, VIEW, чіпси, кнопки) у палітрі макета */
+.lv-page-night {
+  --color-base-200: #18212b; --color-base-300: #232e3a;
+  --color-primary: var(--n-accent, #c9a86a); --color-primary-content: #1a130a;
+  --color-secondary: var(--n-accent-soft, #e6d7b8); --color-secondary-content: #1a130a;
+}
+.lv-page-market {
+  --color-base-200: #141d17; --color-base-300: #1d2a21;
+  --color-primary: var(--m-accent, #3ddc84); --color-primary-content: #04130a;
+  --color-secondary: var(--m-accent-soft, #9be8bd); --color-secondary-content: #04130a;
+}
+.lv-page-reserve {
+  --color-base-100: #0b1f17; --color-base-content: #e9e2cf;
+  --color-neutral: #081510; --color-neutral-content: #cfc5a8;
+  --color-base-200: #11291f; --color-base-300: #1a382b;
+  --color-primary: var(--r-accent, #c9972f); --color-primary-content: #141007;
+  --color-secondary: var(--r-accent-hi, #f2dc8e); --color-secondary-content: #141007;
+}
+.lv-page-automat {
+  --color-base-100: #15181d; --color-base-content: #e8e4da;
+  --color-neutral: #101318; --color-neutral-content: #9aa09a;
+  --color-base-200: #1d2127; --color-base-300: #272c34;
+  --color-primary: var(--a-accent, #d8a548); --color-primary-content: #1a1206;
+  --color-secondary: var(--a-accent-soft, #e8c98a); --color-secondary-content: #1a1206;
+}
+.lv-page-deco {
+  --color-base-100: #0a0a0b; --color-base-content: #e6dfc8;
+  --color-neutral: #111013; --color-neutral-content: #b9b294;
+  --color-base-200: #161519; --color-base-300: #211f26;
+  --color-primary: var(--d-accent, #caa02f); --color-primary-content: #161207;
+  --color-secondary: var(--d-accent-hi, #e6c86e); --color-secondary-content: #161207;
+}
+.lv-page-night .site-nav, .lv-page-market .site-nav,
+.lv-page-reserve .site-nav, .lv-page-automat .site-nav,
+.lv-page-deco .site-nav {
+  border-bottom-color: rgba(255,255,255,.12);
+}
+
+/* CTA-кнопка navbar на темних макетах — у палітрі кожного пресету
+   (замість дефолтної terracotta btn-hard, яка конфліктує з темою) */
+.lv-page-night .site-nav .btn-hard,
+.lv-page-market .site-nav .btn-hard,
+.lv-page-reserve .site-nav .btn-hard,
+.lv-page-automat .site-nav .btn-hard,
+.lv-page-deco .site-nav .btn-hard {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 2px !important;
+}
+.lv-page-night .site-nav .btn-hard {
+  border-color: #c9a86a; color: #e6d7b8;
+}
+.lv-page-night .site-nav .btn-hard:hover {
+  box-shadow: 0 0 12px rgba(201,168,106,.35); transform: none;
+}
+.lv-page-market .site-nav .btn-hard {
+  font-family: "JetBrains Mono", monospace; letter-spacing: .2em;
+  border-color: #3ddc84; color: #3ddc84;
+}
+.lv-page-market .site-nav .btn-hard:hover {
+  box-shadow: 0 0 12px rgba(61,220,132,.35); transform: none;
+}
+.lv-page-automat .site-nav .btn-hard {
+  font-family: "JetBrains Mono", monospace; letter-spacing: .2em;
+  border-color: #d8a548; color: #d8a548;
+}
+.lv-page-automat .site-nav .btn-hard:hover {
+  box-shadow: 0 0 12px rgba(216,165,72,.35); transform: none;
+}
+.lv-page-reserve .site-nav .btn-hard {
+  font-family: Cinzel, serif; letter-spacing: .28em;
+  border-color: #c9972f; color: #f2dc8e;
+  box-shadow: 0 0 14px rgba(201,151,47,.28), inset 0 0 10px rgba(201,151,47,.12);
+}
+.lv-page-reserve .site-nav .btn-hard:hover {
+  box-shadow: 0 0 22px rgba(201,151,47,.5), inset 0 0 14px rgba(201,151,47,.2); transform: none;
+}
+.lv-page-deco .site-nav .btn-hard {
+  font-family: Cinzel, serif; letter-spacing: .28em;
+  border-color: #caa02f; color: #d9c48a;
+}
+.lv-page-deco .site-nav .btn-hard:hover {
+  box-shadow: 0 0 12px rgba(202,160,47,.4); transform: none;
+}
+
+/* Темні макети: фон і color-scheme на <html>, щоб не було світлого спалаху при завантаженні/overscroll */
+html.lv-page-night, html.lv-page-market, html.lv-page-reserve, html.lv-page-automat, html.lv-page-deco {
+  background-color: var(--color-base-100);
+  color-scheme: dark;
+}
+
+/* Шрифти пресетів на всіх сторінках (не лише головній) — внутрішні сторінки виглядають як головна */
+.lv-page-night    { --font-display: 'Fraunces', Georgia, serif;   --font-body: 'Inter', system-ui, sans-serif; }
+.lv-page-market   { --font-display: 'Space Grotesk', sans-serif;  --font-body: 'JetBrains Mono', monospace; }
+.lv-page-reserve  { --font-display: 'Cinzel', serif;              --font-body: 'Cormorant Garamond', Georgia, serif; }
+.lv-page-automat  { --font-display: 'Archivo', sans-serif;         --font-body: 'JetBrains Mono', monospace; }
+.lv-page-deco     { --font-display: 'Cinzel', serif;              --font-body: 'Jost', sans-serif; }
+.lv-page-labsheet { --font-display: 'Space Grotesk', sans-serif;  --font-body: 'IBM Plex Mono', monospace; }
+.lv-page-shelf    { --font-display: 'Fraunces', Georgia, serif;   --font-body: 'Inter', system-ui, sans-serif; }
+
+/* text-secondary на світлих сторінках — темніший ink-відтінок (контраст >= 4.5:1).
+   На темних макетах secondary світлий і ок; футер (bg-neutral) не чіпаємо. */
+body:not(.lv-page-night):not(.lv-page-market):not(.lv-page-reserve):not(.lv-page-automat):not(.lv-page-deco) main .text-secondary {
+  color: var(--color-secondary-ink, var(--color-secondary));
+}
+
+/* section-tag на primary-фоні: чисте золото дає лише 4.08:1, тому текст
+   бере primary-content (8.3:1), а золото лишається смужкою ::before */
+.bg-primary .section-tag { color: var(--color-primary-content); }

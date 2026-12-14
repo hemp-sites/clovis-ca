@@ -4,8 +4,10 @@
 //   SITE_ID    — yaml сайту в базі: sites/<SITE_ID>.yaml (за замовчуванням us;
 //                національний hemptherapies = "us", міста = "wichita-ks", ...)
 //   DATA_REPO  — репозиторій бази (за замовчуванням hemp-sites/data)
-// Локально, якщо src/data вже заповнена, скрипт пропускає завантаження
-// (видаліть папку або передайте FORCE_FETCH=1, щоб перекачати).
+// Локально, якщо src/data вже заповнена даними ЦЬОГО сайту, скрипт пропускає
+// завантаження. Який сайт у папці, фіксує штамп src/data/.site-id: якщо він не
+// збігається з SITE_ID (або штампа немає), дані перетягуються. FORCE_FETCH=1
+// завжди тягне заново.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,8 +20,17 @@ const DEST = path.resolve('src/data');
 const PUBLIC_PRODUCTS = path.resolve('public/products');
 
 const localData = path.join(DEST, 'products.yaml');
-if (!process.env.FORCE_FETCH && fs.existsSync(localData) && fs.existsSync(path.join(DEST, 'site.yaml'))) {
-  console.log('[fetch-data] src/data вже існує — пропускаю (FORCE_FETCH=1 щоб перекачати)');
+const stampFile = path.join(DEST, '.site-id');
+// Штамп пишеться після успішного завантаження; без нього не знаємо, чиї дані
+// лежать у src/data, тому перетягуємо (один раз, далі штамп є).
+const savedSite = fs.existsSync(stampFile) ? fs.readFileSync(stampFile, 'utf8').trim() : '';
+if (
+  !process.env.FORCE_FETCH &&
+  fs.existsSync(localData) &&
+  fs.existsSync(path.join(DEST, 'site.yaml')) &&
+  savedSite === SITE
+) {
+  console.log(`[fetch-data] src/data вже для ${SITE} — пропускаю (FORCE_FETCH=1 щоб перекачати)`);
   process.exit(0);
 }
 
@@ -77,4 +88,6 @@ for (const rel of images) {
   fs.writeFileSync(path.join(PUBLIC_PRODUCTS, fname), await ghFile(rel));
 }
 console.log(`[fetch-data] ${images.length} зображень`);
+// Штамп сайту: наступний запуск пропустить завантаження лише для цих самих даних.
+fs.writeFileSync(stampFile, `${SITE}\n`);
 console.log('[fetch-data] готово');

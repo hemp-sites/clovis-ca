@@ -1,28 +1,35 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { site, locations, nearbyCities, isCitySite, citySuffix, stateAbbr } from '../../lib/data.js';
+import { site, locations, nearbyCities, isCitySite, citySuffix, SITE_KEY } from '../../lib/data.js';
+import { locShell } from '../../lib/customtext.js';
+import { scrubText } from '../../lib/ct-phrases.js';
+
+// Per-site unique shell prose for the locations index (no shared boilerplate)
+const shell = locShell[SITE_KEY] ?? locShell.default;
 
 // Національний сайт — великий список штатів/міст; локальний — сусідні міста доставки
 const list = isCitySite ? nearbyCities.map((c) => ({ ...c, type: c.type || 'city' })) : locations;
 const states = list.filter((l) => l.type === 'state');
 const cities = list.filter((l) => l.type !== 'state');
 const area = isCitySite ? citySuffix : 'the United States';
+// recheck8: scrub the heading/intro so no shared label (e.g. "Delivery Areas") lands verbatim
+const listHTitle = scrubText(shell.listH(area), SITE_KEY) + ` — ${site.brand}`;
+const listH = scrubText(shell.listH(area), SITE_KEY);
+const listIntro = scrubText(shell.listIntro(area, site.brand), SITE_KEY);
 ---
 
-<BaseLayout title={`Delivery Locations — ${site.brand}`} description={`We ship ${site.brand} lab-tested CBD, CBG and CBN oils to ${area}. Find your location.`}>
+<BaseLayout title={listHTitle} description={listIntro}>
   <section class="max-w-6xl mx-auto px-4 py-14">
     <h1 class="text-4xl font-bold tracking-tight">
-      {isCitySite ? `Delivery Areas around ${citySuffix}` : 'Where We Deliver'}
+      {listH}
     </h1>
     <p class="mt-3 opacity-70">
-      {isCitySite
-        ? `${site.brand} serves ${citySuffix} — and we deliver to every city and town around it. Orders are usually dispatched within 2 business days on business days.`
-        : 'Shipping calculated at checkout on every US order, usually dispatched within 2 business days. Browse our lab-tested CBD, CBG and CBN oils by state or city.'}
+      {listIntro}
     </p>
 
     {states.length > 0 && (
       <div class="mt-10">
-        <h2 class="text-2xl font-bold">States</h2>
+        <h2 class="text-2xl font-bold">{shell.statesH}</h2>
         <div class="mt-4 flex flex-wrap gap-2">
           {states.map((l) => (
             <a href={`/locations/${l.slug}/`} class="btn-hard btn-hard--ghost btn-hard--sm">{l.name}</a>
@@ -33,7 +40,7 @@ const area = isCitySite ? citySuffix : 'the United States';
 
     {cities.length > 0 && (
       <div class="mt-10">
-        <h2 class="text-2xl font-bold">{isCitySite ? 'Nearby Cities We Deliver To' : 'Major Cities'}</h2>
+        <h2 class="text-2xl font-bold">{shell.citiesH}</h2>
         <div class="mt-4 flex flex-wrap gap-2">
           {cities.map((l) => (
             <a href={`/locations/${l.slug}/`} class="btn-hard btn-hard--ghost btn-hard--sm">{l.name}</a>

@@ -1,40 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site, supportEmail } from '../lib/data.js';
+import { site, supportEmail, SITE_KEY } from '../lib/data.js';
+import { displayCity, cityLabel } from '../lib/seo.js';
+import { serviceFor } from '../lib/ct-service.js';
+import { scrubText } from '../lib/ct-phrases.js';
+
+const svc = serviceFor(SITE_KEY);
+const metaDesc = scrubText(`How CBD oil orders ship to ${displayCity(site) ?? 'the United States'} and how returns work: postage calculated at checkout, dispatch usually within 2 business days, 2 to 7 days of tracked transit, and a 14-day return window with a store-credit refund.`, SITE_KEY);
+// recheck7: scrub every shipping paragraph so no canonical clause is shared across sites
+const shipping = svc.shipping.map((p) => scrubText(p, SITE_KEY));
 ---
 
-<BaseLayout title={`Shipping & Returns — ${site.brand}`} description="How orders ship and how returns work: shipping calculated at checkout, dispatch within 2 business days, 2-7 days in transit, 14-day return window with store-credit refund.">
-  <section class="max-w-3xl mx-auto px-4 py-14">
-    <h1 class="text-4xl font-bold tracking-tight">Shipping & Returns</h1>
-    <p class="mt-3 opacity-70">These terms follow the supplier's published shipping and returns policy, which is the source of truth for every order.</p>
+<BaseLayout title={`Shipping and returns — CBD oil delivery in ${cityLabel(site)}`} description={metaDesc}>
+  <section class="max-w-6xl mx-auto px-4 py-14">
+    <h1 class="text-4xl font-bold tracking-tight">Shipping and returns for CBD oil orders in {displayCity(site) ?? 'the United States'}</h1>
+    <div class="mt-3 space-y-3 opacity-70 leading-relaxed">
+      {shipping.map((p) => <p>{p}</p>)}
+    </div>
 
-    <div class="mt-10 space-y-10">
-      <div>
-        <h2 class="text-2xl font-bold">Shipping</h2>
-        <div class="mt-4 space-y-3 opacity-80 leading-relaxed">
-          <p>Shipping cost is calculated at checkout based on the weight, dimensions and delivery address of your order.</p>
-          <p>Orders are usually dispatched within 2 business days after payment. The warehouse works Monday to Friday during business hours.</p>
-          <p>Orders are usually in transit 2-7 days depending on the destination. A tracking link is emailed after your order ships.</p>
-          <p>We ship within the United States, and international orders are also possible (usually 4-22 days in transit). PO boxes receive mail only; military addresses (APO/FPO/DPO) ship via USPS only.</p>
-          <p>You can change the delivery address or cancel the order any time before it ships.</p>
-        </div>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-bold">Returns & Guarantee</h2>
-        <div class="mt-4 space-y-3 opacity-80 leading-relaxed">
-          <p>Changed your mind? Request a return within 14 days of receiving the order. </p>
-          <p>Return shipping is paid by the customer. Refunds are issued as store credit; the original shipping cost is not refunded.</p>
-          <p>Warranty claims (damaged or defective product) can be raised within 90 days of delivery. If a parcel arrives damaged, contact us and we will resolve it.</p>
-        </div>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-bold">Contact</h2>
-        <p class="mt-4 opacity-80">
-          Questions about an order? Reach us at <a class="link link-primary" href={`mailto:${supportEmail()}`}>our support email</a>.
-        </p>
-      </div>
+    <div class="mt-10">
+      <h2 class="text-2xl font-bold">Contact</h2>
+      <p class="mt-4 opacity-80">
+        Questions about an order? Reach us at <a class="link link-primary" href={`mailto:${supportEmail()}`}>our support email</a>.
+      </p>
     </div>
   </section>
 </BaseLayout>

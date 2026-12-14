@@ -1,0 +1,75 @@
+---
+import { site, products, priceOf, fmt, imgOf, srcsetOf, productName , productAlt, SITE_KEY, citySuffix } from '../../lib/data.js';
+import { homeH1, cityFull } from '../../lib/seo.js';
+import { homeFor } from '../../lib/customtext.js';
+
+const home = homeFor(SITE_KEY);
+
+const sizeOf = (p) => (p.name && p.name.includes('2oz') ? '2oz / 60ml' : '1oz / 30ml');
+const img = (p) => imgOf(p);
+const cardName = (p) => productName(p)
+  .replace(/^Hemp Therapies\s*/i, '')
+  .replace(/^9,000mg\s*/i, '')
+  .replace(/\s*[—-]\s*\doz.*$/i, '')
+  .trim();
+
+---
+
+<div class="lv">
+<div class="wrap">
+<div class="vhero">
+  <div><div class="kicker">{home.kicker}</div><h1>{homeH1(site)}</h1>
+  <p style="margin-top:12px;font-size:14px;opacity:.75">Shipped to {cityFull(site)} — the full 9,000mg catalog with batch reports on request.</p>
+  <p class="lede">{home.nightP}</p></div>
+  <div class="vtimeline">
+  <div class="tl-item"><div class="t">7:00 AM · ☀</div><h2>Full-spectrum CBD</h2><p>9,000mg, 300mg/ml MCT format, batch COA on request.</p><a href="/full-spectrum-cbd-oil/">Shop CBD →</a></div>
+  <div class="tl-item"><div class="t">12:00 PM · ◐</div><h2>Broad-spectrum CBD</h2><p>9,000mg liposomal at 150mg/ml, ND THC on the COA.</p><a href="/broad-spectrum-cbd-oil/">Shop broad spectrum →</a></div>
+  <div class="tl-item"><div class="t">7:00 PM · ◑</div><h2>CBG oil</h2><p>9,000mg full-spectrum CBG, same paperwork standard.</p><a href="/cbg-oil/">Shop CBG →</a></div>
+  <div class="tl-item"><div class="t">10:30 PM · ☾</div><h2>CBN isolate</h2><p>9,000mg, non-detect THC, plain or liposomal.</p><a href="/cbn-oil/">Shop CBN →</a></div>
+  </div>
+</div>
+<div class="shelfgrid">
+{products.map((p, i) => (
+  <div class="pcard"><div class="glyph">{['☀', '◐', '◑', '☾'][i % 4]}</div>
+  {img(p) && <img src={img(p)} srcset={srcsetOf(img(p))} sizes="(max-width:900px) 50vw, 24vw" alt={productAlt(p)} width="288" height="200" loading="lazy" />}
+  <h2>{cardName(p)} at 9,000mg</h2><div class="sz">{sizeOf(p)}</div>
+  <div class="row"><span class="price">{fmt(priceOf(p))}</span><a href={`/products/${p.id}/`}><span class="sr-only">{cardName(p)} at 9,000mg: </span>Details →</a></div>
+  </div>
+))}
+</div>
+<div class="foot"><span>Tracked delivery to {citySuffix ?? 'the United States'} · 2–7 days</span><span>Batch reports on request</span></div>
+</div>
+</div>
+
+<style>
+.lv{background:var(--n-bg,#0d1420);color:var(--n-ink,#e9e6dc);font-family:'Fraunces',serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.topbar{display:flex;justify-content:space-between;padding:20px 0;font-size:15px;letter-spacing:.06em}
+.topbar a{color:var(--n-ink,#e9e6dc);text-decoration:none;opacity:.7;margin-left:24px}
+.vhero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:60px;padding:60px 0 40px;align-items:center}
+.kicker{font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--n-accent,#c9a86a);margin-bottom:22px}
+h1{font-size:clamp(2rem, 8vw, 66px);line-height:1.03;font-weight:400;letter-spacing:-.01em}
+h1 em{color:var(--n-accent,#c9a86a)}
+.lede{font-family:'Inter',sans-serif;margin-top:22px;color:var(--n-muted2,#a8a89b);font-size:16px;line-height:1.7;}
+.vtimeline{border-left:1px solid var(--n-line,#2a3547);padding-left:0;position:relative}
+.tl-item{position:relative;padding:0 0 34px 36px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:'';position:absolute;left:-7px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--n-bg,#0d1420);border:2px solid var(--n-accent,#c9a86a)}
+.tl-item .t{font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.22em;color:var(--n-accent,#c9a86a);text-transform:uppercase}
+.tl-item h2{font-size:24px;margin:6px 0 4px;font-weight:500}
+.tl-item p{font-family:'Inter',sans-serif;font-size:13.5px;color:var(--n-muted3,#8f958f);line-height:1.6;max-width:52ch}
+.tl-item a{color:var(--n-accent,#c9a86a);font-family:'Inter',sans-serif;font-size:13px;text-decoration:none;border-bottom:1px solid var(--n-line-soft,#4a4433)}
+.shelfgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:30px 0 40px}
+.pcard{border:1px solid var(--n-line,#2a3547);border-radius:10px;padding:18px;background:var(--n-panel2,#111a29);display:flex;flex-direction:column;transition:border-color .2s}
+.pcard:hover{border-color:var(--n-accent,#c9a86a)}
+.pcard .glyph{font-size:22px;color:var(--n-accent,#c9a86a)}
+.pcard img{width:100%;height:140px;object-fit:contain;margin:10px 0}
+.pcard h2{font-size:16.5px;font-weight:500;line-height:1.3}
+.pcard .sz{font-family:'Inter',sans-serif;font-size:11.5px;color:var(--n-muted,#7d8577);margin:4px 0 12px}
+.pcard .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto;padding-top:12px;border-top:1px solid var(--n-panel,#22303f)}
+.pcard .price{font-size:18px}
+.pcard a{font-family:'Inter',sans-serif;font-size:12px;color:var(--n-accent,#c9a86a);text-decoration:none}
+.foot{border-top:1px solid var(--n-line,#2a3547);padding:26px 0 50px;display:flex;justify-content:space-between;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--n-muted,#7d8577)}
+@media(max-width:900px){.vhero{grid-template-columns:minmax(0,1fr)}.shelfgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>

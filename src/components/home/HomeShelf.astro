@@ -1,0 +1,80 @@
+---
+import { site, products, priceOf, fmt, imgOf, srcsetOf, productName , productAlt, SITE_KEY, citySuffix } from '../../lib/data.js';
+import { homeH1, cityFull } from '../../lib/seo.js';
+import { homeFor } from '../../lib/customtext.js';
+
+const home = homeFor(SITE_KEY);
+const sizeOf = (p) => (p.name && p.name.includes('2oz') ? '2oz / 60ml' : '1oz / 30ml');
+const img = (p) => imgOf(p);
+const cardName = (p) => productName(p)
+  .replace(/^Hemp Therapies\s*/i, '')
+  .replace(/^9,000mg\s*/i, '')
+  .replace(/\s*[—-]\s*\doz.*$/i, '')
+  .trim();
+
+---
+
+<div class="lv">
+<div class="wrap">
+<div class="vhero">
+  <div><span class="vbadge">✓ Tracked delivery across {citySuffix ?? 'the United States'}</span>
+  <h1>{homeH1(site)}</h1>
+  <p style="margin-top:12px;font-size:14px;opacity:.75">The {cityFull(site)} shelf: eight oils at 9,000mg per bottle with batch COAs on file.</p>
+  <p class="lede">{home.shelfP}</p></div>
+  <div class="dropper">
+    <svg viewBox="0 0 190 360" width="185" role="img" aria-label="Marked dropper">
+      <ellipse cx="95" cy="38" rx="36" ry="30" fill="var(--s-tone,#3a352c)"/><ellipse cx="85" cy="30" rx="12" ry="8" fill="var(--s-muted3,#57503f)" opacity=".7"/>
+      <rect x="72" y="64" width="46" height="16" rx="3" fill="var(--s-ink,#33302a)"/>
+      <rect x="78" y="80" width="34" height="205" rx="16" fill="var(--s-paper,#fdfaf2)" stroke="var(--s-ink,#33302a)" stroke-width="3"/>
+      <path d="M81 190 h28 v79 a13 13 0 0 1 -13 13 h-2 a13 13 0 0 1 -13 -13 z" fill="var(--s-leaf,#cfe3b8)"/><ellipse cx="95" cy="190" rx="14" ry="4" fill="var(--s-leaf2,#b9d49e)"/>
+      <g stroke="var(--s-ink,#33302a)" stroke-width="2"><line x1="82" y1="130" x2="94" y2="130"/><line x1="82" y1="170" x2="94" y2="170"/><line x1="82" y1="210" x2="94" y2="210"/><line x1="82" y1="250" x2="94" y2="250"/></g>
+      <path d="M89 285 h12 l-4 16 h-4 z" fill="var(--s-ink,#33302a)"/>
+      <path d="M95 318 q8 10 0 17 q-8 -7 0 -17" fill="var(--s-leaf,#cfe3b8)" stroke="var(--s-ink,#33302a)" stroke-width="2"/>
+    </svg>
+  </div>
+</div></div>
+<div class="shelfzone"><div class="wrap">
+<div class="shelf">
+{products.map((p) => (
+  <div class="bottle"><span class="tag">{fmt(priceOf(p))}</span>
+  {img(p) && <img src={img(p)} srcset={srcsetOf(img(p))} sizes="150px" alt={productAlt(p)} width="150" height="210" loading="lazy" />}
+  <h2>{cardName(p)} at 9,000mg</h2><div class="sz">{sizeOf(p)}</div><a href={`/products/${p.id}/`}><span class="sr-only">{cardName(p)} at 9,000mg: </span>View →</a></div>
+))}
+</div><div class="plank"></div></div></div>
+<div class="wrap"><div class="threes">
+<div><h3><i>CBD</i>Full or broad spectrum</h3><p>9,000mg per bottle, 300mg/ml MCT or 150mg/ml liposomal. <a href="/full-spectrum-cbd-oil/">Shop CBD →</a></p></div>
+<div><h3><i>CBG</i>Full spectrum</h3><p>9,000mg per bottle in the same two formats. <a href="/cbg-oil/">Shop CBG →</a></p></div>
+<div><h3><i>CBN</i>Isolate, ND THC</h3><p>9,000mg per bottle, plain or liposomal. <a href="/cbn-oil/">Shop CBN →</a></p></div>
+</div></div>
+</div>
+
+<style>
+.lv{background:var(--s-paper2,#f7f1e5);color:var(--s-ink,#33302a);font-family:'Inter',sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:14px}
+.brand{font-family:'Fraunces',serif;font-weight:700;font-size:22px}
+.topbar nav a{margin-left:22px;color:var(--s-ink,#33302a);text-decoration:none;opacity:.75}
+.topbar .cta{background:var(--s-accent,#b3542e);color:#fff;padding:10px 22px;text-decoration:none;font-weight:600;border:2px solid var(--s-ink,#33302a);box-shadow:3px 3px 0 var(--s-ink,#33302a)}
+.topbar .cta:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--s-ink,#33302a)}
+.vhero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px;align-items:center;padding:48px 0 36px}
+h1{font-family:'Fraunces',serif;font-size:clamp(2rem, 8vw, 64px);line-height:1.02;letter-spacing:-.015em}
+h1 span{color:var(--s-accent,#b3542e);font-style:italic}
+.lede{margin-top:18px;font-size:17px;color:var(--s-muted,#5c574d);}
+.vbadge{display:inline-block;background:var(--s-sand,#e7ddc8);border:1.5px solid var(--s-olive,#6b5b34);padding:7px 16px;font-size:13px;font-weight:600;color:var(--s-olive,#6b5b34);margin-bottom:20px;letter-spacing:.04em}
+.dropper{justify-self:center}
+.shelfzone{padding:30px 0 70px}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding:10px 6px 0;align-items:end}
+.bottle{flex:0 0 190px;text-align:center;position:relative;padding-bottom:6px}
+.bottle img{width:100%;max-width:150px;height:210px;object-fit:contain;filter:drop-shadow(0 14px 10px rgba(51,48,42,.18))}
+.plank{height:16px;border-radius:4px;background:linear-gradient(var(--s-brown,#9c6b3f),var(--s-brown2,#6d4426) 60%,var(--s-brown3,#5a371e));box-shadow:0 18px 22px -8px rgba(90,55,30,.45)}
+.tag{position:absolute;top:6px;right:12px;transform:rotate(6deg);background:var(--s-cream,#fff3d6);border:1px solid var(--s-sand2,#d9c184);color:var(--s-olive,#6b5b34);font-family:'Fraunces',serif;font-weight:700;padding:4px 10px;border-radius:3px;font-size:15px}
+.bottle h2{font-family:'Fraunces',serif;font-size:16px;margin-top:14px;line-height:1.25}
+.bottle .sz{font-size:12px;color:var(--s-muted,#6b6455);margin:3px 0 6px}
+.bottle a{font-size:13px;font-weight:600;color:var(--s-accent,#b3542e);text-decoration:none}
+.threes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;padding:20px 0 70px}
+.threes h3{font-family:'Fraunces',serif;font-size:24px;margin-bottom:8px}
+.threes h3 i{font-style:normal;font-size:12px;vertical-align:middle;border:1.5px solid var(--s-accent,#b3542e);color:var(--s-accent,#b3542e);padding:3px 10px;margin-right:12px;font-family:'Inter',sans-serif;font-weight:700;letter-spacing:.14em}
+.threes p{color:var(--s-muted,#5c574d);font-size:15px;line-height:1.6}
+@media(max-width:900px){.vhero{grid-template-columns:minmax(0,1fr)}.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.threes{grid-template-columns:minmax(0,1fr)}}
+
+</style>

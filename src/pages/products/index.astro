@@ -1,24 +1,59 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { site, products, categories, catalogEnabled, slugOf } from '../../lib/data.js';
+import { site, products, categories, catalogEnabled, slugOf, siteUrl, productName, SITE_KEY } from '../../lib/data.js';
+import { displayCity } from '../../lib/seo.js';
+import { serviceFor } from '../../lib/ct-service.js';
+import { scrubText } from '../../lib/ct-phrases.js';
 
 const cats = catalogEnabled ? categories() : [];
+const svc = serviceFor(SITE_KEY);
+const productsIndex = scrubText(svc.productsIndex, SITE_KEY);
+const place = displayCity(site);
+const placeLabel = place ? `${place}, ${site.state_abbr}` : 'the United States';
+const jsonLd = siteUrl
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+          { '@type': 'ListItem', position: 2, name: 'Products', item: `${siteUrl}/products/` },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'CBD, CBG and CBN oils',
+        itemListElement: products.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: productName(p),
+          url: `${siteUrl}/products/${p.id}/`,
+        })),
+      },
+    ]
+  : [];
 ---
 
-<BaseLayout title={`All Products — ${site.brand}`} description={`Browse the full ${site.brand} catalog: cannabinoid oils: full spectrum, broad spectrum, CBG and CBN.`}>
+<BaseLayout title={`All CBD, CBG and CBN Oils — 9,000mg Catalog in ${placeLabel}`} description={`Browse the full ${site.brand} catalog in ${placeLabel}: eight cannabinoid oils — full spectrum CBD, broad spectrum CBD, CBG and CBN — every bottle at 9,000mg with its batch lab report, price to the cent and tracked delivery.`} jsonLd={jsonLd}>
   <section class="max-w-6xl mx-auto px-4 py-12">
-    <h1 class="text-4xl font-bold tracking-tight">All Products</h1>
-    <p class="mt-2 opacity-70">{products.length} products · Shipping calculated at checkout · 14-day return window</p>
-    {site.intro && <p class="mt-4 max-w-2xl leading-relaxed opacity-80">{site.intro}</p>}
+    <h1 class="text-4xl font-bold tracking-tight">The full catalog delivered in {place ?? 'the United States'}</h1>
+    <p class="mt-2 opacity-70">{products.length} products · {productsIndex}</p>
+    {site.intro && <p class="mt-4 leading-relaxed opacity-80">{site.intro}</p>}
 
     <!-- Фільтр: чистий JS по data-category, без фреймворку -->
-    <div class="mt-8 flex flex-wrap gap-2" id="cat-filter">
-      <button class="chip is-active" data-cat="all">All</button>
+    <div class="mt-8 flex flex-wrap gap-2" id="cat-filter" role="group" aria-label="Filter products by category">
+      <button type="button" class="chip is-active" data-cat="all" aria-pressed="true">All</button>
       {cats.map((c, i) => (
-        <button class="chip" data-cat={c.slug}>{c.title}</button>
+        <button type="button" class="chip" data-cat={c.slug} aria-pressed="false">{c.title}</button>
       ))}
     </div>
+    <p class="sr-only" aria-live="polite" id="cat-status"></p>
+
+    <h2 class="mt-10 text-2xl font-bold tracking-tight">The eight bottles on the {place ?? 'national'} shelf</h2>
+
+
 
     <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="product-grid">
       {products.map((p) => (
@@ -30,16 +65,26 @@ const cats = catalogEnabled ? categories() : [];
   </section>
 
   <script>
-    document.getElementById('cat-filter')?.addEventListener('click', (e) => {
+    const filter = document.getElementById('cat-filter');
+    const status = document.getElementById('cat-status');
+    filter?.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-cat]');
       if (!btn) return;
       const cat = btn.dataset.cat;
-      document.querySelectorAll('#cat-filter button').forEach((b) => {
-        b.classList.toggle('is-active', b === btn);
+      filter.querySelectorAll('button').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
       });
+      let shown = 0;
       document.querySelectorAll('#product-grid > div').forEach((el) => {
-        el.style.display = cat === 'all' || el.dataset.category === cat ? '' : 'none';
+        const visible = cat === 'all' || el.dataset.category === cat;
+        el.style.display = visible ? '' : 'none';
+        if (visible) shown += 1;
       });
+      if (status) {
+        status.textContent = `${shown} products shown${cat === 'all' ? '' : ` in ${btn.textContent.trim()}`}`;
+      }
     });
   </script>
 </BaseLayout>
